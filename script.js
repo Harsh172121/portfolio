@@ -376,7 +376,7 @@ const commands = {
   'about': 'Harsh Darji: A Full Stack Developer passionate about solving complex problems and building innovative products.',
   'skills': 'Languages: JS, TS, Java, Python. Frontend: React, Next.js. Backend: Node.js, Express. DB: MySQL, MongoDB.',
   'projects': 'Main Project: SAL Education (College Management System). Visit the Projects section for more!',
-  'freelancing': 'Nirmaan Academy — Inquiry &amp; Portfolio Platform (Next.js, Spring Boot, PostgreSQL). Visit the Freelancing section!',
+  'freelancing': 'Nirmaan Academy Digital Platform (Next.js, Spring Boot, PostgreSQL). Visit the Freelancing section!',
   'contact': 'Email: darjih460@gmail.com | LinkedIn: harsh-darji-b23015290',
   'resume': 'Opening resume... <a href="Harsh Darji CV.pdf" target="_blank" class="accent-text">[Download PDF]</a>',
   'whoami': 'You are a curious developer exploring Harsh\'s portfolio. Welcome!',

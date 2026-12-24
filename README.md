@@ -16,7 +16,7 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 - **Skills** — Bento-grid layout with category filters, proficiency bars, soft skills
 - **GitHub** — Live stats, contribution streak, contribution snake
 - **Projects** — SAL Education (attendance system)
-- **Freelancing** — Nirmaan Academy Inquiry & Portfolio Platform
+- **Freelancing** — Nirmaan Academy Digital Platform, Ambica Travels
 - **Volunteering** — Anchoring at SAL College Induction Program
 - **Education** — B.E., Diploma, SSC with coursework
 - **Contact** — Contact form with email via Nodemailer

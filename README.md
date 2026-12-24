@@ -14,7 +14,7 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 - **Home** — Profile, typed role animation, social links, resume
 - **Skills** — Bento-grid layout with category filters, proficiency bars, soft skills
 - **GitHub** — Live stats, contribution streak, contribution snake
-- **Projects** — SAL Education (attendance system) & SHIMP (expense tracker)
+- **Projects** — SAL Education (attendance system)
 - **Freelancing** — Nirmaan Academy Inquiry & Portfolio Platform
 - **Volunteering** — Anchoring at SAL College Induction Program
 - **Education** — B.E., Diploma, SSC with coursework

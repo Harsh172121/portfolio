@@ -12,6 +12,7 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 ## Sections
 
 - **Home** — Profile, typed role animation, social links, resume
+- **Experience** — Freelance Web Developer at Revonis (Jul 2026 - Dec 2026)
 - **Skills** — Bento-grid layout with category filters, proficiency bars, soft skills
 - **GitHub** — Live stats, contribution streak, contribution snake
 - **Projects** — SAL Education (attendance system)

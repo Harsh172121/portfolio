@@ -224,6 +224,7 @@ a {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block
 }
 
@@ -379,6 +380,7 @@ nav.scrolled {
 /* ── HERO ── */
 .hero {
   min-height: 100vh;
+  min-height: 100svh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -1123,7 +1125,7 @@ nav.scrolled {
 /* ── CERTIFICATES ── */
 .cert-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -1657,7 +1659,7 @@ nav.scrolled {
 /* ── SOFT SKILLS ── */
 .soft-skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -3178,3 +3180,84 @@ footer {
   }
 }
 
+
+/* ── RESPONSIVE FIXES (2026-12-24) ── */
+/* Anchor targets clear the fixed nav */
+section[id],
+div[id] {
+  scroll-margin-top: 80px;
+}
+
+/* Nav: 9 links + logo + CTA need ~1090px, so switch to the
+   hamburger menu at 1100px instead of 900px (desktop >1100px unchanged) */
+@media (max-width: 1100px) {
+  nav {
+    padding: 0 1.5rem;
+  }
+
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    position: fixed;
+    top: 70px;
+    left: 0;
+    right: 0;
+    background: rgba(12, 12, 12, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+    gap: 0.5rem;
+    z-index: 998;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .nav-links.mobile-active {
+    display: flex;
+    animation: slideInDown 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  @keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .nav-links a {
+    padding: 0.75rem 0;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+    /* ~44px tap target, same visual size */
+    padding: 12px;
+    margin: -12px;
+  }
+}
+
+/* Touch targets + prevent iOS auto-zoom on input focus */
+@media (max-width: 768px) {
+  .form-input,
+  .form-textarea,
+  #terminalInput {
+    font-size: 16px;
+  }
+
+  .cat-btn,
+  .proj-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .social-link {
+    width: 44px;
+    height: 44px;
+  }
+}

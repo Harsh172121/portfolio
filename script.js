@@ -824,7 +824,8 @@ if (skillsContainer && skillsGrid) {
 })();
 
 // ── SOFT AMBIENT MUSIC ──
-// Generative pad + sparse plucks (WebAudio, no audio file, no autoplay).
+// Generative pad + sparse plucks (WebAudio, no audio file). Auto-starts on
+// load where the browser allows it, else on first interaction (browser rule).
 // Harsh-approved sample 1: Am - F - C - G pads, pentatonic plucks.
 (function initAmbientMusic() {
   const btn = document.getElementById('musicToggle');
@@ -874,16 +875,28 @@ if (skillsContainer && skillsGrid) {
     timers.push(setTimeout(playPluck, gap));
   }
 
-  function start() {
+  const STORE_KEY = 'harsh-music';
+  let userStopped = false;
+  try { userStopped = localStorage.getItem(STORE_KEY) === 'off'; } catch (e) { /* storage unavailable */ }
+
+  function setBtn() {
+    btn.classList.toggle('playing', playing);
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    btn.setAttribute('aria-label', playing ? 'Stop background music' : 'Play soft background music');
+  }
+
+  async function start() {
+    if (playing) return true;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
+    if (!AC) return false;
     ctx = ctx || new AC();
     if (!master) {
       master = ctx.createGain();
       master.gain.value = 0;
       master.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* blocked */ } }
+    if (ctx.state !== 'running') return false; // browser blocked autoplay; caller arms first-interaction start
     playing = true;
     chordIdx = 0;
     const t = ctx.currentTime;
@@ -892,6 +905,8 @@ if (skillsContainer && skillsGrid) {
     master.gain.linearRampToValueAtTime(MASTER_LEVEL, t + 1.5);
     playChord();
     timers.push(setTimeout(playPluck, 600));
+    setBtn();
+    return true;
   }
 
   function stop() {
@@ -909,26 +924,42 @@ if (skillsContainer && skillsGrid) {
     }
   }
 
-  btn.addEventListener('click', () => {
+  const armEvents = ['pointerdown', 'keydown', 'touchstart'];
+  function disarm() { armEvents.forEach(ev => window.removeEventListener(ev, armStart, true)); }
+  function armStart(e) {
+    if (e.target && e.target.closest && e.target.closest('#musicToggle')) return; // button handles itself
+    disarm();
+    if (!userStopped && !playing) start();
+  }
+  function arm() { armEvents.forEach(ev => window.addEventListener(ev, armStart, { capture: true, passive: true })); }
+
+  btn.addEventListener('click', async () => {
     if (playing) {
+      userStopped = true;
+      try { localStorage.setItem(STORE_KEY, 'off'); } catch (e) { /* ignore */ }
+      disarm();
       stop();
-      btn.classList.remove('playing');
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', 'Play soft background music');
+      setBtn();
     } else {
-      start();
-      if (!playing) return;
-      btn.classList.add('playing');
-      btn.setAttribute('aria-pressed', 'true');
-      btn.setAttribute('aria-label', 'Stop background music');
+      userStopped = false;
+      try { localStorage.setItem(STORE_KEY, 'on'); } catch (e) { /* ignore */ }
+      disarm();
+      await start();
+      setBtn();
     }
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!ctx || !playing) return;
+    if (!ctx || !playing || userStopped) return;
     if (document.hidden) ctx.suspend();
     else ctx.resume();
   });
+
+  // Auto-start: try immediately; if the browser blocks audible autoplay,
+  // start automatically on the visitor's first click/tap/keypress instead.
+  if (!userStopped) {
+    start().then(ok => { if (!ok && !userStopped) arm(); });
+  }
 })();
 
 // ── BLUR TEXT (hero name, once on load after preloader) ──

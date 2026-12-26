@@ -1097,3 +1097,39 @@ if (skillsContainer && skillsGrid) {
     }, { passive: true });
   });
 })();
+
+// ── PROJECT FOLDERS (React Bits Folder-inspired, own implementation) ──
+// Hover (fine pointer) opens, leaving closes; click/tap/Enter pins it open
+// or closed. aria-expanded always matches the visual state. Reduced
+// motion: folders start open and static.
+(function initProjectFolders() {
+  var folders = document.querySelectorAll('[data-folder]');
+  if (!folders.length) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fineHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  folders.forEach(function (folder) {
+    var head = folder.querySelector('.folder-head');
+    if (!head) return;
+    var pinned = false;
+
+    function setOpen(open) {
+      folder.classList.toggle('is-open', open);
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (reduced) { pinned = true; setOpen(true); }
+
+    head.addEventListener('click', function () {
+      pinned = !pinned;
+      setOpen(pinned);
+    });
+    if (fineHover && !reduced) {
+      folder.addEventListener('mouseenter', function () { setOpen(true); });
+      folder.addEventListener('mouseleave', function () { if (!pinned) setOpen(false); });
+      head.addEventListener('focus', function () { setOpen(true); });
+      folder.addEventListener('focusout', function (e) {
+        if (!pinned && !folder.contains(e.relatedTarget)) setOpen(false);
+      });
+    }
+  });
+})();

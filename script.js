@@ -701,6 +701,11 @@ if (skillsContainer && skillsGrid) {
     const img = document.getElementById('linuxBgImg');
     if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
   }
+  // Jobs background image is only fetched when dark mode is on.
+  function loadJobsBg() {
+    const img = document.getElementById('jobsBgImg');
+    if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
+  }
 
   // Short Linux-style chimes, synthesized (no audio file).
   let audioCtx = null;
@@ -742,7 +747,7 @@ if (skillsContainer && skillsGrid) {
 
   const initial = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; // default white
   apply(initial, false);
-  if (initial === 'light') loadLinuxBg();
+  if (initial === 'light') loadLinuxBg(); else loadJobsBg();
 
   toggle.addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -751,6 +756,7 @@ if (skillsContainer && skillsGrid) {
       loadLinuxBg();
       playBootSound();
     } else {
+      loadJobsBg();
       playDarkSound();
     }
   });

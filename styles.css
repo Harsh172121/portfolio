@@ -3734,6 +3734,13 @@ html[data-theme="light"] .target-cursor .tc-dot {
   mask-image: linear-gradient(to left, #000 30%, transparent 82%);
 }
 html[data-theme="light"] .linux-bg { opacity: 1; }
+
+/* Dark mode: Steve Jobs B&W faint behind hero, mirror of Linus treatment */
+.jobs-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; }
+.jobs-bg img { position: absolute; top: 50%; right: -4%; transform: translateY(-50%); height: 118%; width: auto; max-width: none; object-fit: cover; filter: grayscale(1); opacity: 0.2; -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 82%); mask-image: linear-gradient(to left, #000 30%, transparent 82%); }
+html[data-theme="dark"] .jobs-bg { opacity: 1; }
+@media (max-width: 768px) { .jobs-bg img { right: -38%; height: 92%; opacity: 0.13; } }
+@media (prefers-reduced-motion: reduce) { .jobs-bg { transition: none; } }
 .hero-right { position: relative; z-index: 5; }
 
 .linux-user {

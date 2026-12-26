@@ -5,8 +5,8 @@
   const countEl = document.getElementById('preloaderCount');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
-  const MIN_DISPLAY = 2850; // let all 6 welcome phrases cycle before revealing
-  const MAX_DISPLAY = 3800; // never block on a hanging asset
+  const MIN_DISPLAY = 2100; // let all 6 welcome phrases cycle before revealing
+  const MAX_DISPLAY = 3000; // never block on a hanging asset
   let pageLoaded = document.readyState === 'complete';
   let finished = false;
 
@@ -26,7 +26,7 @@
       phrases[phraseIndex].classList.add('is-active');
       // Gujarati (last) holds a little longer before the reveal.
       if (phraseIndex === phrases.length - 1) clearInterval(phraseTimer);
-    }, 450);
+    }, 340);
   }
 
   function setCount(value) {
@@ -1003,11 +1003,52 @@ if (skillsContainer && skillsGrid) {
     }
   }
 
-  apply(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+  // Linus background image is only fetched when light mode is on.
+  function loadLinuxBg() {
+    const img = document.getElementById('linuxBgImg');
+    if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
+  }
+
+  // Short Linux-boot-style chime, synthesized (no audio file).
+  let audioCtx = null;
+  function playBootSound() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      // Harsh-approved preview design: C5 E5 G5 C6, 0.12s apart,
+      // sine + 0.35x octave harmonic, exp decay ~3.2, ~1.1s total.
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      const t0 = audioCtx.currentTime + 0.02;
+      notes.forEach((freq, i) => {
+        const start = t0 + i * 0.12;
+        [[freq, 1], [freq * 2, 0.35]].forEach(([f, level]) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.07 * level, start);
+          gain.gain.setTargetAtTime(0.0001, start, 1 / 3.2);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 1.1);
+        });
+      });
+    } catch (e) { /* sound is a nicety, never break the toggle */ }
+  }
+
+  const initial = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  apply(initial, false);
+  if (initial === 'light') loadLinuxBg();
 
   toggle.addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     apply(next, true);
+    if (next === 'light') {
+      loadLinuxBg();
+      playBootSound();
+    }
   });
 })();
 

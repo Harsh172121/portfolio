@@ -111,10 +111,14 @@
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link
     href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link rel="preload" href="https://unpkg.com/aos@2.3.1/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" /></noscript>
     <script>
     // Apply saved theme before first paint to avoid a flash.
     (function () {
@@ -204,6 +208,7 @@
 
   <!-- HERO -->
   <section class="hero" id="hero">
+    <div class="linux-bg" aria-hidden="true"><img id="linuxBgImg" data-src="images/linus.svg" alt="" width="800" height="1000" decoding="async" /></div>
     <div class="hero-left">
       <p class="hero-greeting fade-in">Hello, I'm</p>
       <h1 class="hero-name fade-in" style="animation-delay:0.1s">Harsh Darji</h1>
@@ -249,6 +254,10 @@
         </svg>
         RESUME
       </a>
+      <div class="linux-user fade-in" style="animation-delay:0.6s">
+        <span class="linux-user-cmd">$ whoami</span>
+        <span class="linux-user-text">Hey, I am Linux user</span>
+      </div>
     </div>
     <div class="hero-right fade-in" style="animation-delay:0.2s">
       <div class="id-badge" id="heroCard">
@@ -265,7 +274,7 @@
                 MOLTECH SOLUTIONS
               </div>
               <div class="id-photo">
-                <img src="images/pic.png" alt="Harsh Darji - Software Developer Intern at Moltech Solutions" />
+                <img src="images/pic.svg" alt="Harsh Darji - Software Developer Intern at Moltech Solutions" width="320" height="320" fetchpriority="high" decoding="async" />
               </div>
               <div class="id-name">Harsh Darji</div>
               <div class="id-role">Software Developer Intern</div>
@@ -295,7 +304,7 @@
         <div class="exp-card" data-aos="fade-up">
           <div class="exp-header">
             <div class="exp-logo" style="overflow:hidden;background:#fff;">
-              <img src="images/moltech-logo.svg" alt="Moltech Solutions Pvt. Ltd. logo" loading="lazy"
+              <img src="images/moltech-logo.svg" alt="Moltech Solutions Pvt. Ltd. logo" loading="lazy" decoding="async"
                 style="width:100%;height:100%;object-fit:contain;padding:4px;">
             </div>
             <div class="exp-meta">
@@ -318,7 +327,7 @@
         <div class="exp-card" data-aos="fade-up">
           <div class="exp-header">
             <div class="exp-logo" style="overflow:hidden;background:#fff;">
-              <img src="images/revonis-logo.svg" alt="Revonis logo" loading="lazy"
+              <img src="images/revonis-logo.svg" alt="Revonis logo" loading="lazy" decoding="async"
                 style="width:100%;height:100%;object-fit:contain;padding:4px;">
             </div>
             <div class="exp-meta">
@@ -547,7 +556,7 @@
         <div class="gh-card gh-profile" data-aos="fade-up">
           <div class="gh-profile-top">
             <div class="gh-avatar">
-              <img src="https://avatars.githubusercontent.com/u/122904361?v=4" alt="Harsh Darji" onerror="this.style.display='none'" />
+              <img src="https://avatars.githubusercontent.com/u/122904361?s=160&v=4" alt="Harsh Darji" loading="lazy" decoding="async" onerror="this.style.display='none'" />
             </div>
             <div>
               <div class="gh-name">Harsh Darji</div>
@@ -609,7 +618,7 @@
             <span>🐍 Contribution Snake</span>
           </div>
           <div class="gh-snake-body">
-            <img src="https://raw.githubusercontent.com/Harsh172121/Harsh172121/output/github-contribution-grid-snake.svg" alt="GitHub Contribution Snake" class="gh-snake-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.classList.add('show')" />
+            <img src="https://raw.githubusercontent.com/Harsh172121/Harsh172121/output/github-contribution-grid-snake.svg" alt="GitHub Contribution Snake" class="gh-snake-img" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.classList.add('show')" />
             <div class="gh-snake-fallback">
               <div class="gh-snake-fb-icon">
                 <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32">
@@ -636,7 +645,7 @@
         <div class="exp-card" data-aos="fade-up">
           <div class="exp-header">
             <div class="exp-logo" style="overflow:hidden;background:#fff;">
-              <img src="images/Nirmaan.png" alt="Nirmaan Academy logo" loading="lazy"
+              <img src="images/Nirmaan.svg" alt="Nirmaan Academy logo" loading="lazy" decoding="async"
                 style="width:100%;height:100%;object-fit:contain;padding:4px;">
             </div>
             <div class="exp-meta">
@@ -661,7 +670,7 @@
         <div class="exp-card" data-aos="fade-up">
           <div class="exp-header">
             <div class="exp-logo" style="overflow:hidden;background:#fff;">
-              <img src="images/ambica-logo.svg" alt="Ambica Travels logo" loading="lazy"
+              <img src="images/ambica-logo.svg" alt="Ambica Travels logo" loading="lazy" decoding="async"
                 style="width:100%;height:100%;object-fit:contain;padding:4px;">
             </div>
             <div class="exp-meta">
@@ -699,7 +708,7 @@
 
         <div class="project-card" data-aos="fade-up">
           <div class="project-img">
-            <img src="images/projectlogo.png" alt="SAL Education - College Attendance Management System" loading="lazy"
+            <img src="images/projectlogo.svg" alt="SAL Education - College Attendance Management System" loading="lazy" decoding="async"
               style="width: 100%; height: 100%; object-fit: contain; padding: 1rem; transition: transform 0.5s ease;">
           </div>
           <div class="project-body">
@@ -732,7 +741,7 @@
       <h2 class="section-title">Volunteering</h2>
       <div class="vol-card" data-aos="fade-up">
         <div class="exp-header">
-          <img class="exp-logo" src="images/SAL.png" alt="SAL Education logo">
+          <img class="exp-logo" src="images/SAL.png" alt="SAL Education logo" loading="lazy" decoding="async">
           <div class="exp-meta">
             <h3 class="exp-title">Anchor – Induction Program (Senior Anchor)</h3>
             <div class="exp-company">SAL COLLEGE OF ENGINEERING (113)</div>
@@ -748,7 +757,7 @@
 
       <div class="vol-card" data-aos="fade-up">
         <div class="exp-header">
-          <img class="exp-logo" src="images/SAL.png" alt="SAL Education logo">
+          <img class="exp-logo" src="images/SAL.png" alt="SAL Education logo" loading="lazy" decoding="async">
           <div class="exp-meta">
             <h3 class="exp-title">Anchor – Induction Program (Senior Anchor)</h3>
             <div class="exp-company">SAL COLLEGE OF ENGINEERING (113)</div>
@@ -765,15 +774,15 @@
 
         <div class="vol-gallery">
           <div class="vol-img-wrapper" data-aos="zoom-in" data-aos-delay="100" data-label="Stage Presence">
-            <img src="images/vol2.png" alt="Harsh Darji anchoring stage presence at SAL College Induction" loading="lazy"
+            <img src="images/vol2.svg" alt="Harsh Darji anchoring stage presence at SAL College Induction" loading="lazy" decoding="async"
               onerror="this.src='https://placehold.co/600x400/111/4ade80?text=Stage+Presence'">
           </div>
           <div class="vol-img-wrapper" data-aos="zoom-in" data-aos-delay="200" data-label="Audience Engagement">
-            <img src="images/vol3.png" alt="Harsh Darji engaging audience as anchor at college event" loading="lazy"
+            <img src="images/vol3.svg" alt="Harsh Darji engaging audience as anchor at college event" loading="lazy" decoding="async"
               onerror="this.src='https://placehold.co/600x400/111/4ade80?text=Audience+Engagement'">
           </div>
           <div class="vol-img-wrapper" data-aos="zoom-in" data-aos-delay="300" data-label="Professional Anchoring">
-            <img src="images/vol4.png" alt="Harsh Darji professional anchoring at SAL College Induction Program" loading="lazy"
+            <img src="images/vol4.svg" alt="Harsh Darji professional anchoring at SAL College Induction Program" loading="lazy" decoding="async"
               onerror="this.src='https://placehold.co/600x400/111/4ade80?text=Professional+Anchoring'">
           </div>
         </div>
@@ -792,7 +801,7 @@
 
         <div class="edu-card" data-aos="fade-up">
           <div class="edu-header" style="justify-content: flex-start;">
-            <img class="edu-logo" src="images/SAL.png" alt="SAL College of Engineering logo" loading="lazy">
+            <img class="edu-logo" src="images/SAL.png" alt="SAL College of Engineering logo" loading="lazy" decoding="async">
             <div class="edu-meta" style="flex: 1;">
               <h3 class="edu-degree">Bachelor of Engineering (B.E.)</h3>
               <div class="edu-school" style="margin-bottom: 0;">
@@ -826,7 +835,7 @@
 
         <div class="edu-card" data-aos="fade-up">
           <div class="edu-header" style="justify-content: flex-start;">
-            <img class="edu-logo" src="images/SAL.png" alt="SAL Institute of Diploma Engineering logo" loading="lazy">
+            <img class="edu-logo" src="images/SAL.png" alt="SAL Institute of Diploma Engineering logo" loading="lazy" decoding="async">
             <div class="edu-meta" style="flex: 1;">
               <h3 class="edu-degree">Diploma in Engineering (D.E.)</h3>
               <div class="edu-school" style="margin-bottom: 0;">SAL Institute of Diploma Engineering (SIDS)</div>
@@ -861,7 +870,7 @@
 
         <div class="edu-card" data-aos="fade-up">
           <div class="edu-header" style="justify-content: flex-start;">
-            <img class="edu-logo" src="images/SSIS.webp" alt="Shree Swaminarayan International School logo" loading="lazy">
+            <img class="edu-logo" src="images/SSIS.webp" alt="Shree Swaminarayan International School logo" loading="lazy" decoding="async">
             <div class="edu-meta" style="flex: 1;">
               <h3 class="edu-degree">Secondary School Certificate (SSC)</h3>
               <div class="edu-school">Shree Swaminarayan International School</div>
@@ -1026,15 +1035,17 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script defer src="script.js"></script>
   <script>
-    AOS.init({
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.AOS) AOS.init({
       duration: 800,
       once: false,
-      offset: 80
+        offset: 80
+      });
     });
   </script>
-  <script src="script.js"></script>
 </body>
 
 </html>

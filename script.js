@@ -693,3 +693,141 @@ if (skillsContainer && skillsGrid) {
     skillsGrid.style.transform = `rotateX(0deg) rotateY(0deg)`;
   });
 }
+
+// ── TARGET CURSOR ──
+// Reticle corner brackets that follow the mouse and snap around
+// interactive targets. Desktop (fine pointer + hover) only; native
+// cursor stays visible, the reticle is an accent around it.
+(function initTargetCursor() {
+  const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!finePointer.matches || reducedMotion.matches) return;
+
+  const TARGET_SELECTOR = [
+    'a', 'button', '.cat-btn', '.skill-pill',
+    '.bento-card', '.exp-card', '.vol-card', '.project-card',
+    '.edu-card', '.gh-card', '.soft-skill-card', '.id-card'
+  ].join(', ');
+  const FORM_SELECTOR = 'input, textarea, select, [contenteditable]';
+  const DEFAULT_SIZE = 34; // free reticle box around the cursor
+  const SNAP_PADDING = 6;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'target-cursor';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML =
+    '<span class="tc-corner tc-tl"></span>' +
+    '<span class="tc-corner tc-tr"></span>' +
+    '<span class="tc-corner tc-br"></span>' +
+    '<span class="tc-corner tc-bl"></span>' +
+    '<span class="tc-dot"></span>';
+  document.body.appendChild(wrap);
+
+  const corners = {
+    tl: wrap.querySelector('.tc-tl'),
+    tr: wrap.querySelector('.tc-tr'),
+    br: wrap.querySelector('.tc-br'),
+    bl: wrap.querySelector('.tc-bl')
+  };
+  const dot = wrap.querySelector('.tc-dot');
+
+  const mouse = { x: -100, y: -100 };
+  const box = { x: -100, y: -100, w: DEFAULT_SIZE, h: DEFAULT_SIZE };
+  const dotPos = { x: -100, y: -100 };
+  let target = null;
+  let visible = false;
+  let pressed = false;
+  let pressScale = 1;
+  let rafId = null;
+  let lastLen = 14;
+
+  function desiredBox() {
+    if (target && target.isConnected) {
+      const r = target.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        return {
+          x: r.left - SNAP_PADDING,
+          y: r.top - SNAP_PADDING,
+          w: r.width + SNAP_PADDING * 2,
+          h: r.height + SNAP_PADDING * 2
+        };
+      }
+    }
+    return {
+      x: mouse.x - DEFAULT_SIZE / 2,
+      y: mouse.y - DEFAULT_SIZE / 2,
+      w: DEFAULT_SIZE,
+      h: DEFAULT_SIZE
+    };
+  }
+
+  function frame() {
+    const want = desiredBox();
+    const ease = target ? 0.22 : 0.28;
+    box.x += (want.x - box.x) * ease;
+    box.y += (want.y - box.y) * ease;
+    box.w += (want.w - box.w) * ease;
+    box.h += (want.h - box.h) * ease;
+    dotPos.x += (mouse.x - dotPos.x) * 0.45;
+    dotPos.y += (mouse.y - dotPos.y) * 0.45;
+    pressScale += ((pressed ? 0.88 : 1) - pressScale) * 0.3;
+
+    // Apply press shrink around the box centre.
+    const w = box.w * pressScale;
+    const h = box.h * pressScale;
+    const x = box.x + (box.w - w) / 2;
+    const y = box.y + (box.h - h) / 2;
+
+    const len = Math.round(Math.min(22, Math.max(12, Math.min(w, h) * 0.2)));
+    if (len !== lastLen) {
+      lastLen = len;
+      wrap.style.setProperty('--tc-len', len + 'px');
+    }
+
+    corners.tl.style.transform = `translate(${x}px, ${y}px)`;
+    corners.tr.style.transform = `translate(${x + w - len}px, ${y}px)`;
+    corners.br.style.transform = `translate(${x + w - len}px, ${y + h - len}px)`;
+    corners.bl.style.transform = `translate(${x}px, ${y + h - len}px)`;
+    dot.style.transform = `translate(${dotPos.x - 2.5}px, ${dotPos.y - 2.5}px)`;
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function show() {
+    if (!visible) {
+      visible = true;
+      wrap.classList.add('is-visible');
+      if (rafId === null) rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  function hide() {
+    visible = false;
+    target = null;
+    wrap.classList.remove('is-visible');
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    if (!visible) {
+      // Start at the cursor instead of flying in from a corner.
+      box.x = mouse.x - DEFAULT_SIZE / 2;
+      box.y = mouse.y - DEFAULT_SIZE / 2;
+      dotPos.x = mouse.x;
+      dotPos.y = mouse.y;
+    }
+    const el = e.target instanceof Element ? e.target : null;
+    if (el && el.closest(FORM_SELECTOR)) {
+      hide();
+      return;
+    }
+    target = el ? el.closest(TARGET_SELECTOR) : null;
+    show();
+  }, { passive: true });
+
+  document.addEventListener('mousedown', () => { pressed = true; }, { passive: true });
+  document.addEventListener('mouseup', () => { pressed = false; }, { passive: true });
+  document.addEventListener('mouseleave', hide);
+  window.addEventListener('blur', hide);
+})();

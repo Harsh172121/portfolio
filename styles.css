@@ -3322,3 +3322,76 @@ div[id] {
     height: 44px;
   }
 }
+
+/* ── TARGET CURSOR (reticle brackets, desktop only; created by JS) ── */
+.target-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 9990; /* above content, below preloader (10000) */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.target-cursor.is-visible {
+  opacity: 1;
+}
+
+.target-cursor .tc-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tc-len, 14px);
+  height: var(--tc-len, 14px);
+  border: 0 solid var(--accent);
+  filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.45));
+  will-change: transform;
+}
+
+.target-cursor .tc-tl {
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 3px;
+}
+
+.target-cursor .tc-tr {
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 3px;
+}
+
+.target-cursor .tc-br {
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 3px;
+}
+
+.target-cursor .tc-bl {
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 3px;
+}
+
+.target-cursor .tc-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+  will-change: transform;
+}
+
+@media (pointer: coarse), (hover: none) {
+  .target-cursor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .target-cursor {
+    display: none;
+  }
+}

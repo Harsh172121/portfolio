@@ -1311,3 +1311,35 @@ if (skillsContainer && skillsGrid) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInitial);
   placeInitial();
 })();
+
+/* Profile Card: 3D tilt + shine following pointer (Let's Connect) */
+(function () {
+  var card = document.getElementById('profileCard');
+  if (!card) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  var raf = null, tx = 0, ty = 0, cx = 0, cy = 0, hovering = false;
+  function loop() {
+    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+    card.style.setProperty('--pc-ry', (cx * 10).toFixed(2) + 'deg');
+    card.style.setProperty('--pc-rx', (-cy * 10).toFixed(2) + 'deg');
+    if (hovering || Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
+      raf = requestAnimationFrame(loop);
+    } else { raf = null; }
+  }
+  function start() { if (!raf) raf = requestAnimationFrame(loop); }
+  card.addEventListener('pointermove', function (e) {
+    var r = card.getBoundingClientRect();
+    var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    tx = px - 0.5; ty = py - 0.5; hovering = true;
+    card.style.setProperty('--pc-x', (px * 100).toFixed(1) + '%');
+    card.style.setProperty('--pc-y', (py * 100).toFixed(1) + '%');
+    card.style.setProperty('--pc-shine', '1');
+    start();
+  });
+  card.addEventListener('pointerleave', function () {
+    hovering = false; tx = 0; ty = 0;
+    card.style.setProperty('--pc-shine', '0');
+    start();
+  });
+})();

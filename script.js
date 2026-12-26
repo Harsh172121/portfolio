@@ -365,7 +365,7 @@ async function handleSubmit(e) {
     }
   } catch (err) {
     btn.textContent = 'Error! Try Again';
-    btn.style.background = '#ff5555';
+    btn.style.background = '#dc2626';
     btn.style.color = '#fff';
     setTimeout(() => {
       btn.textContent = originalText;
@@ -525,7 +525,7 @@ magneticElements.forEach(el => {
     // Scale up the cursor outline when hovering magnetic elements
     if (cursorOutline) {
       cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
-      cursorOutline.style.backgroundColor = 'rgba(74, 222, 128, 0.1)';
+      cursorOutline.style.backgroundColor = 'rgba(34, 197, 94, 0.12)';
     }
   });
 
@@ -545,12 +545,25 @@ function initAntigravityBackground() {
   if (!canvas || !ctx) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Mostly site green, muted teal/blue/amber accents (rgb triplets).
-  const COLORS = [
-    '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128',
-    '45, 212, 191', '45, 212, 191',
-    '96, 165, 250',
-    '251, 191, 36'
-  ];
+  // Light mode uses deeper tones at lower alpha so dashes stay
+  // visible-but-subtle on white and never fight the text.
+  const PALETTES = {
+    dark: [
+      '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128',
+      '45, 212, 191', '45, 212, 191',
+      '96, 165, 250',
+      '251, 191, 36'
+    ],
+    light: [
+      '21, 128, 61', '21, 128, 61', '21, 128, 61', '21, 128, 61', '21, 128, 61',
+      '13, 148, 136', '13, 148, 136',
+      '37, 99, 235',
+      '217, 119, 6'
+    ]
+  };
+  function isLightTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  }
   let width = 0;
   let height = 0;
   let dashes = [];
@@ -568,7 +581,7 @@ function initAntigravityBackground() {
   function makeDash() {
     const x = Math.random() * width;
     const y = Math.random() * height;
-    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    const colorIndex = Math.floor(Math.random() * PALETTES.dark.length);
     return {
       homeX: x,
       homeY: y,
@@ -579,8 +592,8 @@ function initAntigravityBackground() {
       angle: Math.random() * Math.PI,
       length: 8 + Math.random() * 10,
       lineWidth: 2 + Math.random() * 1.2,
-      color: color,
-      alpha: color === '74, 222, 128' ? 0.3 + Math.random() * 0.3 : 0.22 + Math.random() * 0.28,
+      colorIndex: colorIndex,
+      alpha: colorIndex < 5 ? 0.3 + Math.random() * 0.3 : 0.22 + Math.random() * 0.28,
       phase: Math.random() * Math.PI * 2,
       drift: 0.25 + Math.random() * 0.45,
       orbitDir: Math.random() < 0.5 ? -1 : 1
@@ -604,7 +617,9 @@ function initAntigravityBackground() {
     const half = d.length / 2;
     const dx = Math.cos(d.angle) * half;
     const dy = Math.sin(d.angle) * half;
-    ctx.strokeStyle = `rgba(${d.color}, ${(d.alpha * alphaScale).toFixed(3)})`;
+    const palette = isLightTheme() ? PALETTES.light : PALETTES.dark;
+    const alpha = d.alpha * alphaScale * (isLightTheme() ? 0.55 : 1);
+    ctx.strokeStyle = `rgba(${palette[d.colorIndex]}, ${alpha.toFixed(3)})`;
     ctx.lineWidth = d.lineWidth;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -955,3 +970,98 @@ if (skillsContainer && skillsGrid) {
   document.addEventListener('mouseleave', hide);
   window.addEventListener('blur', hide);
 })();
+
+// ── DARK / WHITE MODE ──
+// Initial theme is applied in <head> before paint; this wires the
+// nav toggle and persists the choice.
+(function initThemeToggle() {
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+
+  function apply(theme, save) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const isLight = theme === 'light';
+    toggle.setAttribute('aria-pressed', String(isLight));
+    toggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    if (meta) meta.setAttribute('content', isLight ? '#ffffff' : '#0c0c0c');
+    if (save) {
+      try { localStorage.setItem('harsh-theme', theme); } catch (e) { /* ignore */ }
+    }
+  }
+
+  apply(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+
+  toggle.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    apply(next, true);
+  });
+})();
+
+// ── HOLO ID CARD ──
+// 3D tilt toward the cursor + holographic foil/glitter/glare that
+// follow the pointer (CSS vars). Sway pauses on hover via CSS;
+// touch devices keep the gentle auto-shine only.
+(function initHoloCard() {
+  const badge = document.getElementById('heroCard');
+  if (!badge) return;
+  const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!finePointer.matches || reducedMotion.matches) return;
+
+  const MAX_TILT = 10; // degrees
+  const target = { tiltX: 0, tiltY: 0, x: 50, y: 50, opacity: 0.16 };
+  const current = { tiltX: 0, tiltY: 0, x: 50, y: 50, opacity: 0.16 };
+  let rafId = null;
+  let hovering = false;
+
+  function frame() {
+    let settled = true;
+    for (const key of Object.keys(target)) {
+      const diff = target[key] - current[key];
+      if (Math.abs(diff) > 0.01) settled = false;
+      current[key] += diff * 0.14;
+    }
+    badge.style.setProperty('--tilt-x', current.tiltX.toFixed(2) + 'deg');
+    badge.style.setProperty('--tilt-y', current.tiltY.toFixed(2) + 'deg');
+    badge.style.setProperty('--holo-x', current.x.toFixed(1) + '%');
+    badge.style.setProperty('--holo-y', current.y.toFixed(1) + '%');
+    badge.style.setProperty('--holo-opacity', current.opacity.toFixed(3));
+    if (!settled || hovering) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      rafId = null;
+      badge.classList.remove('is-tilting');
+    }
+  }
+
+  function kick() {
+    if (rafId === null) rafId = requestAnimationFrame(frame);
+  }
+
+  badge.addEventListener('pointermove', (e) => {
+    const rect = badge.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    target.tiltY = (px - 0.5) * 2 * MAX_TILT;
+    target.tiltX = (0.5 - py) * 2 * MAX_TILT;
+    target.x = px * 100;
+    target.y = py * 100;
+    target.opacity = 0.5;
+    hovering = true;
+    badge.classList.add('is-tilting');
+    kick();
+  }, { passive: true });
+
+  badge.addEventListener('pointerleave', () => {
+    hovering = false;
+    target.tiltX = 0;
+    target.tiltY = 0;
+    target.x = 50;
+    target.y = 50;
+    target.opacity = 0.16;
+    kick();
+  }, { passive: true });
+})();
+

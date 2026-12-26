@@ -33,10 +33,10 @@ type();
 
 // ── SKILLS DATA ──
 const skillsData = {
-  'Languages': ['JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'HTML', 'CSS'],
+  'Languages': ['JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'C++', 'HTML', 'CSS'],
   'Frontend': ['React.js', 'Next.js', 'Redux', 'Tailwind CSS', 'Bootstrap', 'Framer Motion'],
-  'Backend': ['Node.js', 'Express.js', 'REST API', 'GraphQL'],
-  'Database': ['MongoDB', 'MySQL', 'PostgreSQL', 'Redis'],
+  'Backend': ['Node.js', 'Express.js', '.NET Core', 'ASP.NET Core Web API', 'REST API', 'GraphQL'],
+  'Database': ['MongoDB', 'MySQL', 'PostgreSQL', 'SQL Server', 'Redis'],
   'DevOps': ['Git & GitHub', 'Docker', 'CI/CD', 'Nginx'],
   'Tools': ['VS Code', 'Postman', 'Figma', 'Linux', 'Webpack', 'npm', 'antigravity'],
 };
@@ -46,6 +46,7 @@ const proficiencyData = {
     { name: 'JavaScript / TypeScript', level: 90 },
     { name: 'Java / C++', level: 75 },
     { name: 'Python', level: 70 },
+    { name: 'C#', level: 65 },
     { name: 'HTML / CSS', level: 95 }
   ],
   'Frontend': [
@@ -58,12 +59,14 @@ const proficiencyData = {
     { name: 'Node.js / Express', level: 80 },
     { name: 'REST APIs', level: 85 },
     { name: 'Auth (JWT/OAuth)', level: 75 },
-    { name: 'GraphQL', level: 60 }
+    { name: 'GraphQL', level: 60 },
+    { name: '.NET Core / Web API', level: 60 }
   ],
   'Database': [
     { name: 'MongoDB', level: 80 },
     { name: 'MySQL', level: 75 },
     { name: 'PostgreSQL', level: 70 },
+    { name: 'SQL Server', level: 65 },
     { name: 'Redis', level: 65 }
   ],
   'DevOps': [
@@ -87,6 +90,7 @@ const skillIcons = {
   'TypeScript': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg',
   'Python': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg',
   'Java': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg',
+  'C#': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg',
   'C++': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg',
   'HTML': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg',
   'CSS': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg',
@@ -98,11 +102,14 @@ const skillIcons = {
   'Framer Motion': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/framermotion/framermotion-original.svg',
   'Node.js': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg',
   'Express.js': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg',
+  '.NET Core': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg',
+  'ASP.NET Core Web API': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg',
   'REST API': 'openapiinitiative',
   'GraphQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg',
   'MongoDB': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg',
   'MySQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg',
   'PostgreSQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg',
+  'SQL Server': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-plain.svg',
   'Redis': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg',
   'Git & GitHub': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg',
   'Docker': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg',
@@ -156,7 +163,7 @@ function renderSkills() {
         iconHtml = `<span class="skill-icon" aria-label="${s}">${icon}</span>`;
       } else {
         const iconUrl = icon.startsWith('http') ? icon : `https://cdn.simpleicons.org/${icon}/${iconColor}`;
-        iconHtml = `<img class="skill-icon" src="${iconUrl}" alt="${s}" loading="lazy">`;
+        iconHtml = `<img class="skill-icon" src="${iconUrl}" alt="${s}" loading="lazy" onerror="this.remove()">`;
       }
     }
     const delay = index * 30; // 30ms stagger
@@ -374,7 +381,7 @@ terminalToggle.addEventListener('click', toggleTerminal);
 const commands = {
   'help': 'Available commands: <span class="accent-text">about</span>, <span class="accent-text">skills</span>, <span class="accent-text">projects</span>, <span class="accent-text">freelancing</span>, <span class="accent-text">contact</span>, <span class="accent-text">resume</span>, <span class="accent-text">clear</span>, <span class="accent-text">whoami</span>',
   'about': 'Harsh Darji: A Full Stack Developer passionate about solving complex problems and building innovative products.',
-  'skills': 'Languages: JS, TS, Java, Python. Frontend: React, Next.js. Backend: Node.js, Express. DB: MySQL, MongoDB.',
+  'skills': 'Languages: JS, TS, Java, Python, C#. Frontend: React, Next.js. Backend: Node.js, Express, .NET Core Web API. DB: PostgreSQL, MySQL, SQL Server, MongoDB.',
   'projects': 'Main Project: SAL Education (College Management System). Visit the Projects section for more!',
   'freelancing': 'Nirmaan Academy Digital Platform (Next.js, Spring Boot, PostgreSQL). Visit the Freelancing section!',
   'contact': 'Email: darjih460@gmail.com | LinkedIn: harsh-darji-b23015290',
@@ -430,7 +437,6 @@ const mouse = { x: null, y: null, radius: 150 };
 // Custom Cursor Elements
 const cursorDot = document.querySelector('.cursor-dot');
 const cursorOutline = document.querySelector('.cursor-outline');
-const heroCard = document.getElementById('heroCard');
 
 window.addEventListener('mousemove', (e) => {
   mouse.x = e.x;
@@ -446,38 +452,7 @@ window.addEventListener('mousemove', (e) => {
     }, { duration: 500, fill: "forwards" });
   }
 
-  if (heroCard && window.innerWidth > 900) {
-    const rect = heroCard.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const mouseX = e.clientX - centerX;
-    const mouseY = e.clientY - centerY;
-    
-    // Intense 3D tilt logic
-    const rotateX = (mouseY / (rect.height / 2)) * -20; // Max 20deg tilt
-    const rotateY = (mouseX / (rect.width / 2)) * 20;
-    
-    // Check if currently flipped to maintain rotation direction
-    const isFlipped = heroCard.classList.contains('flipped');
-    const finalRotateY = isFlipped ? rotateY + 180 : rotateY;
-    
-    heroCard.style.transform = `rotateX(${rotateX}deg) rotateY(${finalRotateY}deg)`;
-  }
 });
-
-// Flip Hero Card on Click
-if (heroCard) {
-  heroCard.addEventListener('click', () => {
-    heroCard.classList.toggle('flipped');
-    // Reset transform briefly to allow smooth flip transition if needed
-  });
-  
-  // Reset tilt when mouse leaves
-  heroCard.addEventListener('mouseleave', () => {
-    const isFlipped = heroCard.classList.contains('flipped');
-    heroCard.style.transform = `rotateX(0deg) rotateY(${isFlipped ? 180 : 0}deg)`;
-  });
-}
 
 // ── MAGNETIC INTERACTIVITY ──
 const magneticElements = document.querySelectorAll('.social-link, .nav-cta, .proj-btn, .nav-links a, .hero-resume, .contact-resume-btn, .form-submit');

@@ -1158,7 +1158,11 @@ if (skillsContainer && skillsGrid) {
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function render() {
-    sway.style.transform = 'rotate(' + (angle * 180 / Math.PI).toFixed(2) + 'deg) translateY(' + stretch.toFixed(1) + 'px)';
+    // angle > 0 means the card hangs to the RIGHT of the pivot (pointer
+    // dragged right). CSS rotate() is clockwise, which swings a point
+    // BELOW the top pivot to the left, so the sign must be negated for
+    // the card to follow the pointer direction.
+    sway.style.transform = 'rotate(' + (-angle * 180 / Math.PI).toFixed(2) + 'deg) translateY(' + stretch.toFixed(1) + 'px)';
     badge.style.setProperty('--strap-bend', clamp(-vel * 6, -7, 7).toFixed(2) + 'deg');
   }
   function settle() {

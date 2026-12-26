@@ -1222,3 +1222,66 @@ if (skillsContainer && skillsGrid) {
   card.addEventListener('pointerup', release);
   card.addEventListener('pointercancel', release);
 })();
+
+// ── GOOEY NAV ──
+// Own vanilla implementation: a pill blob morphs/slides to the hovered,
+// focused or active nav link, with a few subtle particles. Desktop only;
+// mobile menu and reduced motion keep the simple active-link style.
+(function initGooeyNav() {
+  var list = document.querySelector('.nav-links');
+  var blob = list && list.querySelector('.gooey-blob');
+  if (!list || !blob) return;
+  var links = Array.prototype.slice.call(list.querySelectorAll('a'));
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = null;
+
+  function desktop() { return window.innerWidth > 1100; }
+  function particles(link) {
+    if (reduced) return;
+    for (var i = 0; i < 6; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'gooey-particle';
+      dot.style.left = (link.offsetLeft + link.offsetWidth / 2) + 'px';
+      dot.style.top = (link.offsetTop + link.offsetHeight / 2) + 'px';
+      var ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.6;
+      var dist = 22 + Math.random() * 16;
+      dot.style.setProperty('--px', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      dot.style.setProperty('--py', (Math.sin(ang) * dist * 0.6).toFixed(0) + 'px');
+      list.appendChild(dot);
+      setTimeout(function (d) { d.remove(); }, 650, dot);
+    }
+  }
+  function moveTo(link, burst) {
+    if (!link || !desktop()) { blob.classList.remove('is-visible'); return; }
+    if (current !== link) {
+      blob.classList.remove('is-morphing');
+      void blob.offsetWidth; // restart squash
+      blob.classList.add('is-morphing');
+      if (burst) particles(link);
+    }
+    links.forEach(function (a) { a.classList.toggle('gooey-current', a === link); });
+    current = link;
+    blob.style.left = link.offsetLeft + 'px';
+    blob.style.width = link.offsetWidth + 'px';
+    blob.classList.add('is-visible');
+  }
+  function activeLink() {
+    return list.querySelector('a.active-link') || links[0];
+  }
+  links.forEach(function (link) {
+    link.addEventListener('mouseenter', function () { moveTo(link, true); });
+    link.addEventListener('focus', function () { moveTo(link, false); });
+    link.addEventListener('click', function () { moveTo(link, true); });
+  });
+  list.addEventListener('mouseleave', function () { moveTo(activeLink(), false); });
+  list.addEventListener('focusout', function (e) {
+    if (!list.contains(e.relatedTarget)) moveTo(activeLink(), false);
+  });
+  // follow active-section changes from the scroll handler
+  var observer = new MutationObserver(function () {
+    if (!list.matches(':hover') && !list.contains(document.activeElement)) moveTo(activeLink(), false);
+  });
+  links.forEach(function (a) { observer.observe(a, { attributes: true, attributeFilter: ['class'] }); });
+  window.addEventListener('resize', function () { moveTo(current || activeLink(), false); }, { passive: true });
+  moveTo(activeLink(), false);
+})();

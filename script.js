@@ -775,33 +775,42 @@ if (skillsContainer && skillsGrid) {
     if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
   }
 
-  // Short Linux-boot-style chime, synthesized (no audio file).
+  // Short Linux-style chimes, synthesized (no audio file).
   let audioCtx = null;
-  function playBootSound() {
+  function playChime(notes, stagger, harmonics, decay, total) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       audioCtx = audioCtx || new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      // Harsh-approved preview design: C5 E5 G5 C6, 0.12s apart,
-      // sine + 0.35x octave harmonic, exp decay ~3.2, ~1.1s total.
-      const notes = [523.25, 659.25, 783.99, 1046.5];
       const t0 = audioCtx.currentTime + 0.02;
       notes.forEach((freq, i) => {
-        const start = t0 + i * 0.12;
-        [[freq, 1], [freq * 2, 0.35]].forEach(([f, level]) => {
+        const start = t0 + i * stagger;
+        harmonics.forEach(([mult, level]) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.value = f;
+          osc.frequency.value = freq * mult;
           gain.gain.setValueAtTime(0.07 * level, start);
-          gain.gain.setTargetAtTime(0.0001, start, 1 / 3.2);
+          gain.gain.setTargetAtTime(0.0001, start, 1 / decay);
           osc.connect(gain).connect(audioCtx.destination);
           osc.start(start);
-          osc.stop(start + 1.1);
+          osc.stop(start + total);
         });
       });
     } catch (e) { /* sound is a nicety, never break the toggle */ }
+  }
+
+  // To light: Harsh-approved boot chime C5 E5 G5 C6, 0.12s apart,
+  // sine + 0.35x octave harmonic, exp decay ~3.2, ~1.1s total.
+  function playBootSound() {
+    playChime([523.25, 659.25, 783.99, 1046.5], 0.12, [[1, 1], [2, 0.35]], 3.2, 1.1);
+  }
+
+  // To dark: Harsh-approved descending chime E5 C5 G4 C4, 0.14s apart,
+  // sine + 0.3x octave + 0.12x sub-octave, exp decay ~2.8, ~1.2s total.
+  function playDarkSound() {
+    playChime([659.25, 523.25, 392.0, 261.63], 0.14, [[1, 1], [2, 0.3], [0.5, 0.12]], 2.8, 1.2);
   }
 
   const initial = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -814,6 +823,8 @@ if (skillsContainer && skillsGrid) {
     if (next === 'light') {
       loadLinuxBg();
       playBootSound();
+    } else {
+      playDarkSound();
     }
   });
 })();

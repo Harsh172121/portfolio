@@ -2684,11 +2684,11 @@ footer {
 /* ── FADE IN ANIMATIONS ── */
 /* Handled by AOS library now */
 
-/* ── TERMINAL ── */
-.terminal-toggle {
+/* ── MUSIC TOGGLE ── */
+.music-toggle {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
+  bottom: 1.25rem;
+  right: 1.25rem;
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -2700,117 +2700,46 @@ footer {
   justify-content: center;
   cursor: pointer;
   z-index: 1000;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s, color 0.3s, box-shadow 0.3s;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
-.terminal-toggle:hover {
-  transform: scale(1.1) rotate(5deg);
+.music-toggle:hover {
+  transform: scale(1.1);
   background: var(--accent);
   color: #000;
   box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
 }
 
-.terminal-container {
-  position: fixed;
-  bottom: 6rem;
-  right: 2rem;
-  width: 400px;
-  height: 300px;
-  background: #000;
-  border: 1px solid var(--border2);
-  border-radius: 12px;
-  z-index: 1001;
+.music-toggle .music-eq {
   display: none;
-  /* Toggle via JS */
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-  font-family: 'Geist Mono', monospace;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
 }
 
-.terminal-container.active {
-  display: flex;
-  animation: slideInUp 0.3s ease-out;
+.music-toggle .music-eq i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: music-eq-bounce 0.9s ease-in-out infinite;
 }
 
-.terminal-header {
-  background: #111;
-  padding: 0.6rem 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
+.music-toggle .music-eq i:nth-child(1) { height: 60%; animation-delay: 0s; }
+.music-toggle .music-eq i:nth-child(2) { height: 100%; animation-delay: 0.25s; }
+.music-toggle .music-eq i:nth-child(3) { height: 45%; animation-delay: 0.5s; }
+
+.music-toggle.playing .music-icon { display: none; }
+.music-toggle.playing .music-eq { display: flex; }
+
+@keyframes music-eq-bounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
 }
 
-.terminal-title {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.terminal-close {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 1.2rem;
-  cursor: pointer;
-  line-height: 1;
-}
-
-.terminal-body {
-  flex: 1;
-  padding: 1rem;
-  overflow-y: auto;
-  font-size: 0.85rem;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.terminal-line {
-  line-height: 1.4;
-  word-break: break-all;
-}
-
-.accent-text {
-  color: var(--accent);
-}
-
-.error-text {
-  color: #ff5555;
-}
-
-.terminal-input-row {
-  padding: 0.6rem 1rem;
-  background: #000;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.terminal-prompt {
-  color: var(--accent);
-  font-size: 0.85rem;
-}
-
-#terminalInput {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: #fff;
-  font-family: 'Geist Mono', monospace;
-  font-size: 0.85rem;
-  outline: none;
-}
-
-@media (max-width: 500px) {
-  .terminal-container {
-    width: calc(100% - 2rem);
-    right: 1rem;
-    left: 1rem;
-    bottom: 5rem;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .music-toggle .music-eq i { animation: none; }
 }
 
 /* ── RESPONSIVENESS REFINEMENTS ── */
@@ -3011,11 +2940,9 @@ footer {
     flex-direction: column;
   }
 
-  .terminal-toggle {
+  .music-toggle {
     bottom: 1rem;
     right: 1rem;
-    width: 42px;
-    height: 42px;
   }
 }
 
@@ -3155,13 +3082,6 @@ footer {
     padding: 1rem;
   }
 
-  .terminal-container {
-    width: calc(100% - 1rem);
-    right: 0.5rem;
-    left: 0.5rem;
-    bottom: 4.5rem;
-    height: 250px;
-  }
 
   .footer {
     padding: 2rem 1rem;
@@ -3302,8 +3222,7 @@ div[id] {
 /* Touch targets + prevent iOS auto-zoom on input focus */
 @media (max-width: 768px) {
   .form-input,
-  .form-textarea,
-  #terminalInput {
+  .form-textarea {
     font-size: 16px;
   }
 
@@ -3649,7 +3568,7 @@ html[data-theme="light"] .proj-btn:hover,
 html[data-theme="light"] .cert-btn:hover,
 html[data-theme="light"] .cert-btn-ghost:hover,
 html[data-theme="light"] .gh-view-btn:hover,
-html[data-theme="light"] .terminal-toggle:hover {
+html[data-theme="light"] .music-toggle:hover {
   color: #ffffff;
 }
 
@@ -3773,18 +3692,7 @@ html[data-theme="light"] .form-textarea:focus {
   box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
 }
 
-/* Terminal stays a dark terminal in both modes — pin its text colours */
-html[data-theme="light"] .terminal-title,
-html[data-theme="light"] .terminal-close {
-  color: #a8a8a8;
-}
-
-html[data-theme="light"] .terminal-container .accent-text,
-html[data-theme="light"] .terminal-prompt {
-  color: #4ade80;
-}
-
-html[data-theme="light"] .terminal-toggle {
+html[data-theme="light"] .music-toggle {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
 }
 

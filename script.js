@@ -415,74 +415,6 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 
-// ── TERMINAL LOGIC ──
-const terminalToggle = document.getElementById('terminalToggle');
-const terminalContainer = document.getElementById('terminalContainer');
-const terminalInput = document.getElementById('terminalInput');
-const terminalOutput = document.getElementById('terminalOutput');
-
-function toggleTerminal() {
-  terminalContainer.classList.toggle('active');
-  if (terminalContainer.classList.contains('active')) {
-    setTimeout(() => terminalInput.focus(), 100);
-  }
-}
-
-// Focus input when clicking anywhere in the terminal
-terminalContainer.addEventListener('click', () => {
-  terminalInput.focus();
-});
-
-terminalToggle.addEventListener('click', toggleTerminal);
-
-const commands = {
-  'help': 'Available commands: <span class="accent-text">about</span>, <span class="accent-text">skills</span>, <span class="accent-text">projects</span>, <span class="accent-text">freelancing</span>, <span class="accent-text">contact</span>, <span class="accent-text">resume</span>, <span class="accent-text">clear</span>, <span class="accent-text">whoami</span>',
-  'about': 'Harsh Darji: A Full Stack Developer passionate about solving complex problems and building innovative products.',
-  'skills': 'Languages: JS, TS, Java, Python, C#. Frontend: React, Next.js. Backend: Node.js, Express, .NET Core Web API. DB: PostgreSQL, MySQL, SQL Server, MongoDB.',
-  'projects': 'Main Project: SAL Education (College Management System). Visit the Projects section for more!',
-  'freelancing': 'Nirmaan Academy Digital Platform (Next.js, Spring Boot, PostgreSQL). Visit the Freelancing section!',
-  'contact': 'Email: darjih460@gmail.com | LinkedIn: harsh-darji-b23015290',
-  'resume': 'Opening resume... <a href="Harsh Darji CV.pdf" target="_blank" class="accent-text">[Download PDF]</a>',
-  'whoami': 'You are a curious developer exploring Harsh\'s portfolio. Welcome!',
-  'clear': 'CLEAR_CMD'
-};
-
-terminalInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    const input = terminalInput.value.trim().toLowerCase();
-    
-    // Add user line
-    const userLine = document.createElement('div');
-    userLine.className = 'terminal-line';
-    userLine.innerHTML = `<span class="terminal-prompt">➜</span> <span class="accent-text">${input || ''}</span>`;
-    terminalOutput.appendChild(userLine);
-
-    if (!input) {
-      terminalInput.value = '';
-      return;
-    }
-
-    // Process command
-    const response = commands[input];
-    if (response === 'CLEAR_CMD') {
-      terminalOutput.innerHTML = '';
-    } else if (response) {
-      const responseLine = document.createElement('div');
-      responseLine.className = 'terminal-line';
-      responseLine.innerHTML = response;
-      terminalOutput.appendChild(responseLine);
-    } else {
-      const responseLine = document.createElement('div');
-      responseLine.className = 'terminal-line error-text';
-      responseLine.innerHTML = `Command not found: ${input}. Type 'help' for available commands.`;
-      terminalOutput.appendChild(responseLine);
-    }
-
-    terminalInput.value = '';
-    terminalOutput.scrollTop = terminalOutput.scrollHeight;
-  }
-});
-
 // Shared pointer position (custom cursor / target cursor)
 const mouse = { x: null, y: null };
 
@@ -896,3 +828,110 @@ if (skillsContainer && skillsGrid) {
   }, { passive: true });
 })();
 
+// ── SOFT AMBIENT MUSIC ──
+// Generative pad + sparse plucks (WebAudio, no audio file, no autoplay).
+// Harsh-approved sample 1: Am - F - C - G pads, pentatonic plucks.
+(function initAmbientMusic() {
+  const btn = document.getElementById('musicToggle');
+  if (!btn) return;
+  const CHORDS = [
+    [220, 261.63, 329.63],      // Am
+    [174.61, 220, 261.63],      // F
+    [130.81, 196, 261.63],      // C
+    [196, 246.94, 293.66]       // G
+  ];
+  const SCALE = [440, 523.25, 587.33, 659.25, 783.99, 880];
+  const MASTER_LEVEL = 0.5;
+  let ctx = null, master = null, playing = false;
+  let timers = [], oscillators = [], chordIdx = 0;
+
+  function tone(freq, harmonics, peak, attack, decay, dur) {
+    const t = ctx.currentTime + 0.03;
+    harmonics.forEach(([mult, level]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq * mult;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak * level, t + attack);
+      gain.gain.setTargetAtTime(0.0001, t + attack, 1 / decay);
+      osc.connect(gain).connect(master);
+      osc.start(t);
+      osc.stop(t + dur);
+      oscillators.push(osc);
+      osc.onended = () => { oscillators = oscillators.filter(o => o !== osc); };
+    });
+  }
+
+  function playChord() {
+    if (!playing) return;
+    CHORDS[chordIdx % CHORDS.length].forEach(freq =>
+      tone(freq, [[1, 1], [2, 0.25]], 0.07, 0.8, 0.55, 3.9));
+    chordIdx++;
+    timers.push(setTimeout(playChord, 3750));
+  }
+
+  function playPluck() {
+    if (!playing) return;
+    const freq = SCALE[Math.floor(Math.random() * SCALE.length)];
+    tone(freq, [[1, 1], [2, 0.3]], 0.16, 0.01, 2.4, 1.8);
+    const gap = [1400, 1900, 2400, 2900][Math.floor(Math.random() * 4)];
+    timers.push(setTimeout(playPluck, gap));
+  }
+
+  function start() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = ctx || new AC();
+    if (!master) {
+      master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    playing = true;
+    chordIdx = 0;
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(MASTER_LEVEL, t + 1.5);
+    playChord();
+    timers.push(setTimeout(playPluck, 600));
+  }
+
+  function stop() {
+    playing = false;
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (ctx && master) {
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(0.0001, t + 0.8);
+      const oscs = oscillators;
+      oscillators = [];
+      setTimeout(() => oscs.forEach(o => { try { o.stop(); } catch (e) { /* already stopped */ } }), 900);
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    if (playing) {
+      stop();
+      btn.classList.remove('playing');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Play soft background music');
+    } else {
+      start();
+      if (!playing) return;
+      btn.classList.add('playing');
+      btn.setAttribute('aria-pressed', 'true');
+      btn.setAttribute('aria-label', 'Stop background music');
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx || !playing) return;
+    if (document.hidden) ctx.suspend();
+    else ctx.resume();
+  });
+})();

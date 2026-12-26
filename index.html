@@ -1007,32 +1007,17 @@
     <p class="footer-copy">© 2026 Harsh Darji. All rights reserved.</p>
   </footer>
 
-  <!-- TERMINAL TOGGLE -->
-  <button class="terminal-toggle" id="terminalToggle" title="Open Developer Terminal">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="4 17 10 11 4 5"></polyline>
-      <line x1="12" y1="19" x2="20" y2="19"></line>
+  <!-- MUSIC TOGGLE -->
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="Play soft background music"
+    aria-pressed="false" title="Soft music">
+    <svg class="music-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
     </svg>
+    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
-
-  <!-- TERMINAL CONTAINER -->
-  <div class="terminal-container" id="terminalContainer">
-    <div class="terminal-header">
-      <div class="terminal-title">harsh@portfolio: ~</div>
-      <div class="terminal-actions">
-        <button onclick="toggleTerminal()" class="terminal-close">&times;</button>
-      </div>
-    </div>
-    <div class="terminal-body" id="terminalOutput">
-      <div class="terminal-line">Welcome to Harsh's Terminal. Type <span class="accent-text">'help'</span> to see
-        available commands.</div>
-    </div>
-    <div class="terminal-input-row">
-      <span class="terminal-prompt">➜</span>
-      <input type="text" id="terminalInput" spellcheck="false" autocomplete="off" autofocus>
-    </div>
-  </div>
 
   <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script defer src="script.js"></script>

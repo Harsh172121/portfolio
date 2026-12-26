@@ -19,12 +19,12 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 - **Freelancing** — Nirmaan Academy Digital Platform, Ambica Travels
 - **Volunteering** — Anchoring at SAL College Induction Program
 - **Education** — B.E., Diploma, SSC with coursework
-- **Contact** — Contact form with email via Resend
+- **Contact** — Contact form with email via Gmail SMTP
 
 ## Tech Stack
 
 **Frontend:** HTML5, CSS3 (vanilla), JavaScript (ES6), AOS, Google Fonts
-**Backend:** Node.js Vercel serverless function (`api/contact.js`) + Resend
+**Backend:** Node.js Vercel serverless function (`api/contact.js`) + nodemailer (Gmail SMTP)
 **Hosting:** Vercel (https://okharshdarji.vercel.app/)
 
 ## Features
@@ -44,17 +44,24 @@ auto-deploy on Vercel.
 
 ## Contact form backend
 
-`api/contact.js` (Node.js) receives form submissions and emails them via the
-Resend API. Set `RESEND_API_KEY` in Vercel project environment variables to
-enable sending; without it the function returns `503 not_configured`.
+`api/contact.js` (Node.js) receives form submissions and emails them via
+Gmail SMTP (nodemailer). To enable sending:
+
+1. Turn on 2-Step Verification for the Google account.
+2. Create an App Password: myaccount.google.com → Security →
+   2-Step Verification → App passwords (name it "portfolio").
+3. Set `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Vercel project environment
+   variables (never commit the App Password).
+
+Without those variables the function returns `503 not_configured`.
 
 ## Environment Variables
 
 | Variable | Description |
 |---|---|
-| `RESEND_API_KEY` | Resend API key for sending contact-form email |
+| `GMAIL_USER` | Gmail address that sends submissions (darjih460@gmail.com) |
+| `GMAIL_APP_PASSWORD` | Google App Password (16 characters, not the account password) |
 | `CONTACT_TO_EMAIL` | Inbox that receives submissions (default: darjih460@gmail.com) |
-| `CONTACT_FROM` | Optional sender (default: onboarding@resend.dev) |
 
 ## License
 

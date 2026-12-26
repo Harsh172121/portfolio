@@ -1,6 +1,9 @@
 // Portfolio contact form backend — Vercel serverless function (Node.js).
-// Sends enquiries to Harsh's inbox via the Resend REST API.
-// Required env: RESEND_API_KEY. Optional: CONTACT_TO_EMAIL, CONTACT_FROM.
+// Sends enquiries to Harsh's inbox via Gmail SMTP (nodemailer).
+// Required env: GMAIL_USER, GMAIL_APP_PASSWORD (Google App Password).
+// Optional: CONTACT_TO_EMAIL.
+
+const nodemailer = require('nodemailer');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -76,13 +79,14 @@ module.exports = async function handler(req, res) {
     return res.status(429).json({ error: 'rate_limited' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
+  const gmailUser = process.env.GMAIL_USER;
+  // Google shows App Passwords in groups of 4 with spaces; accept either form.
+  const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  if (!gmailUser || !gmailPass) {
     return res.status(503).json({ error: 'not_configured' });
   }
 
   const to = process.env.CONTACT_TO_EMAIL || 'darjih460@gmail.com';
-  const from = process.env.CONTACT_FROM || 'Portfolio <onboarding@resend.dev>';
   const subject = `Portfolio enquiry from ${name}`;
 
   const text = [
@@ -104,22 +108,22 @@ module.exports = async function handler(req, res) {
   ].join('');
 
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from, to: [to], reply_to: email, subject, text, html }),
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: gmailUser, pass: gmailPass },
     });
-
-    if (!response.ok) {
-      console.error('Resend error', response.status, await response.text().catch(() => ''));
-      return res.status(502).json({ error: 'send_failed' });
-    }
+    await transporter.sendMail({
+      from: `Portfolio <${gmailUser}>`,
+      to,
+      replyTo: email,
+      subject,
+      text,
+      html,
+    });
     return res.status(200).json({ success: true });
   } catch (err) {
-    console.error('Contact form error', err);
+    // Log only the error code/message — never credentials.
+    console.error('Gmail SMTP error', err && (err.code || err.message));
     return res.status(502).json({ error: 'send_failed' });
   }
 };

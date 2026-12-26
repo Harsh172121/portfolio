@@ -106,7 +106,7 @@ body:has(#preloader:not(.is-done)) {
   z-index: 10000;
   overflow: hidden;
   /* Failsafe: never block the page if JS fails mid-run */
-  animation: preloader-failsafe 0.6s ease 5.5s forwards;
+  animation: preloader-failsafe 0.6s ease 5.1s forwards;
 }
 
 @keyframes preloader-failsafe {
@@ -161,7 +161,7 @@ body:has(#preloader:not(.is-done)) {
   display: grid;
   max-width: min(92vw, 56rem);
   font-family: 'Outfit', 'Inter', 'Noto Sans Devanagari', 'Noto Sans Gujarati',
-    'Hiragino Kaku Gothic ProN', 'Noto Sans JP', system-ui, sans-serif;
+    system-ui, sans-serif;
   font-size: clamp(1.25rem, 5.5vw, 2.6rem);
   font-weight: 600;
   line-height: 1.3;

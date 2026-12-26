@@ -1236,13 +1236,26 @@ if (skillsContainer && skillsGrid) {
   var current = null;
 
   function desktop() { return window.innerWidth > 1100; }
+  // Link rect relative to the nav list. (offsetLeft is relative to the
+  // link's <li>, which is position:relative, so it cannot be used here.)
+  function linkBox(link) {
+    var listRect = list.getBoundingClientRect();
+    var rect = link.getBoundingClientRect();
+    return {
+      left: rect.left - listRect.left,
+      top: rect.top - listRect.top,
+      width: rect.width,
+      height: rect.height
+    };
+  }
   function particles(link) {
     if (reduced) return;
+    var box = linkBox(link);
     for (var i = 0; i < 6; i++) {
       var dot = document.createElement('span');
       dot.className = 'gooey-particle';
-      dot.style.left = (link.offsetLeft + link.offsetWidth / 2) + 'px';
-      dot.style.top = (link.offsetTop + link.offsetHeight / 2) + 'px';
+      dot.style.left = (box.left + box.width / 2) + 'px';
+      dot.style.top = (box.top + box.height / 2) + 'px';
       var ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.6;
       var dist = 22 + Math.random() * 16;
       dot.style.setProperty('--px', (Math.cos(ang) * dist).toFixed(0) + 'px');
@@ -1261,8 +1274,11 @@ if (skillsContainer && skillsGrid) {
     }
     links.forEach(function (a) { a.classList.toggle('gooey-current', a === link); });
     current = link;
-    blob.style.left = link.offsetLeft + 'px';
-    blob.style.width = link.offsetWidth + 'px';
+    var box = linkBox(link);
+    blob.style.left = box.left + 'px';
+    blob.style.top = box.top + 'px';
+    blob.style.width = box.width + 'px';
+    blob.style.height = box.height + 'px';
     blob.classList.add('is-visible');
   }
   function activeLink() {
@@ -1283,5 +1299,11 @@ if (skillsContainer && skillsGrid) {
   });
   links.forEach(function (a) { observer.observe(a, { attributes: true, attributeFilter: ['class'] }); });
   window.addEventListener('resize', function () { moveTo(current || activeLink(), false); }, { passive: true });
-  moveTo(activeLink(), false);
+  // Initial placement after layout/fonts settle, so the blob starts
+  // exactly behind the active link instead of at the list's top-left.
+  function placeInitial() { moveTo(activeLink(), false); }
+  requestAnimationFrame(placeInitial);
+  window.addEventListener('load', placeInitial);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInitial);
+  placeInitial();
 })();

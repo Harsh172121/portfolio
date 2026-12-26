@@ -3767,3 +3767,46 @@ html[data-theme="light"] .linux-user { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) {
   .linux-bg { transition: none; }
 }
+
+/* ── ROTATING TEXT / BLUR TEXT / CLICK SPARK ── */
+.hero-role { perspective: 600px; }
+.rotating-text {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  transition: transform 0.32s cubic-bezier(0.55, 0, 0.55, 0.2), opacity 0.32s ease;
+  will-change: transform, opacity;
+}
+.rotating-text.flip-out { transform: rotateX(88deg) translateY(-0.35em); opacity: 0; }
+.rotating-text.flip-in { transform: rotateX(-88deg) translateY(0.35em); opacity: 0; transition: none; }
+
+.hero-name .blur-letter {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--accent), #22c55e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: blur-letter-in 0.7s ease-out backwards;
+}
+html[data-theme="light"] .hero-name .blur-letter {
+  background: linear-gradient(135deg, #166534, #15803d);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@keyframes blur-letter-in {
+  from { filter: blur(14px); opacity: 0; transform: translateY(12px); }
+  to { filter: blur(0); opacity: 1; transform: translateY(0); }
+}
+
+.click-spark-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9995;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-text { transition: none; }
+  .hero-name .blur-letter { animation: none; }
+}

@@ -66,27 +66,30 @@
 })();
 
 // ── TYPED TEXT ──
-const roles = [
-  'Full Stack Developer',
-  'MERN Stack Developer',
-  'React Developer',
-  'Node.js Developer',
-  'Problem Solver',
-];
-let ri = 0, ci = 0, deleting = false;
-const typedEl = document.getElementById('typed');
-function type() {
-  const word = roles[ri];
-  if (!deleting) {
-    typedEl.textContent = word.slice(0, ++ci);
-    if (ci === word.length) { deleting = true; setTimeout(type, 1800); return; }
-  } else {
-    typedEl.textContent = word.slice(0, --ci);
-    if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; }
-  }
-  setTimeout(type, deleting ? 50 : 90);
-}
-type();
+// ── ROTATING TEXT (hero role, 3D flip) ──
+(function initRotatingText() {
+  const el = document.getElementById('typed');
+  if (!el) return;
+  const roles = [
+    'Full-Stack Developer',
+    'React Developer',
+    '.NET Developer',
+    'Software Developer Intern',
+  ];
+  el.textContent = roles[0];
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ri = 0;
+  setInterval(() => {
+    el.classList.add('flip-out');
+    setTimeout(() => {
+      ri = (ri + 1) % roles.length;
+      el.textContent = roles[ri];
+      el.classList.remove('flip-out');
+      el.classList.add('flip-in');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('flip-in')));
+    }, 320);
+  }, 2600);
+})();
 
 // ── SKILLS DATA ──
 const skillsData = {
@@ -934,4 +937,74 @@ if (skillsContainer && skillsGrid) {
     if (document.hidden) ctx.suspend();
     else ctx.resume();
   });
+})();
+
+// ── BLUR TEXT (hero name, once on load after preloader) ──
+(function initBlurText() {
+  const el = document.getElementById('heroName');
+  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const text = el.textContent;
+  el.textContent = '';
+  el.setAttribute('aria-label', text);
+  [...text].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'blur-letter';
+    span.setAttribute('aria-hidden', 'true');
+    span.style.animationDelay = (2.15 + i * 0.06) + 's';
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    el.appendChild(span);
+  });
+})();
+
+// ── CLICK SPARK ──
+(function initClickSpark() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'click-spark-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  let sparks = [], rafId = null;
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  function frame(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sparks = sparks.filter(sp => now - sp.born < 500);
+    const light = document.documentElement.getAttribute('data-theme') === 'light';
+    ctx.strokeStyle = light ? '#15803d' : '#4ade80';
+    ctx.lineCap = 'round';
+    sparks.forEach(sp => {
+      const t = (now - sp.born) / 500;
+      const dist = sp.speed * (1 - Math.pow(1 - t, 2));
+      const x = sp.x + Math.cos(sp.angle) * dist;
+      const y = sp.y + Math.sin(sp.angle) * dist + 14 * t * t;
+      ctx.globalAlpha = 1 - t;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(sp.angle) * sp.len, y + Math.sin(sp.angle) * sp.len);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    rafId = sparks.length ? requestAnimationFrame(frame) : null;
+  }
+
+  window.addEventListener('pointerdown', (e) => {
+    const now = performance.now();
+    for (let i = 0; i < 10; i++) {
+      sparks.push({
+        x: e.clientX, y: e.clientY,
+        angle: (Math.PI * 2 * i) / 10 + Math.random() * 0.5,
+        speed: 34 + Math.random() * 30,
+        len: 7 + Math.random() * 6,
+        born: now
+      });
+    }
+    if (!rafId) rafId = requestAnimationFrame(frame);
+  }, { passive: true });
 })();

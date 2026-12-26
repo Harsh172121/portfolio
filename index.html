@@ -948,18 +948,24 @@
 
         <form class="contact-form" onsubmit="handleSubmit(event)">
           <div class="form-group">
-            <label class="form-label">Your Name</label>
-            <input class="form-input" type="text" placeholder="John Doe" required />
+            <label class="form-label" for="contactName">Your Name</label>
+            <input class="form-input" id="contactName" name="name" type="text" placeholder="John Doe"
+              autocomplete="name" maxlength="80" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Your Email</label>
-            <input class="form-input" type="email" placeholder="john@email.com" required />
+            <label class="form-label" for="contactEmail">Your Email</label>
+            <input class="form-input" id="contactEmail" name="email" type="email" placeholder="john@email.com"
+              autocomplete="email" maxlength="120" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Your Message</label>
-            <textarea class="form-textarea" placeholder="Hi, I'd like to..." required></textarea>
+            <label class="form-label" for="contactMessage">Your Message</label>
+            <textarea class="form-textarea" id="contactMessage" name="message" placeholder="Hi, I'd like to..."
+              maxlength="3000" required></textarea>
           </div>
+          <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"
+            style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
           <button type="submit" class="form-submit" id="submitBtn">Send Message</button>
+          <p id="formStatus" role="status" aria-live="polite" style="margin-top:0.75rem;font-size:0.9rem"></p>
         </form>
 
       </div>

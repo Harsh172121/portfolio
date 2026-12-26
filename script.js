@@ -332,51 +332,43 @@ function handleApkDownload(event, linkEl) {
 async function handleSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('formStatus');
   const form = e.target;
   const formData = {
-    name: form.querySelector('input[placeholder="John Doe"]').value,
-    email: form.querySelector('input[placeholder="john@email.com"]').value,
-    message: form.querySelector('textarea').value
+    name: form.querySelector('[name="name"]').value.trim(),
+    email: form.querySelector('[name="email"]').value.trim(),
+    message: form.querySelector('[name="message"]').value.trim(),
+    company: form.querySelector('[name="company"]').value
   };
 
   const originalText = btn.textContent;
   btn.textContent = 'Sending...';
   btn.disabled = true;
+  if (status) status.textContent = '';
 
   try {
-    const response = await fetch('http://localhost:5000/api/contact', {
+    const response = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)
     });
+    const result = await response.json().catch(() => ({}));
 
-    const result = await response.json();
-
-    if (result.success) {
-      btn.textContent = 'Message Sent ✓';
-      btn.style.background = '#4ade80';
-      btn.style.color = '#000';
+    if (response.ok && result.success) {
+      btn.textContent = 'Message Sent \u2713';
+      if (status) status.textContent = 'Thanks! Your message has been sent. I will reply soon.';
       form.reset();
-      setTimeout(() => {
-        btn.textContent = originalText;
-        btn.style.background = '';
-        btn.style.color = '';
-        btn.disabled = false;
-      }, 3000);
     } else {
-      throw new Error('Failed to send');
+      throw new Error(result.error || 'send_failed');
     }
   } catch (err) {
-    btn.textContent = 'Error! Try Again';
-    btn.style.background = '#dc2626';
-    btn.style.color = '#fff';
-    setTimeout(() => {
-      btn.textContent = originalText;
-      btn.style.background = '';
-      btn.style.color = '';
-      btn.disabled = false;
-    }, 3000);
+    btn.textContent = 'Could not send';
+    if (status) status.innerHTML = 'Sorry, the form could not send right now. Please email me directly at <a href="mailto:darjih460@gmail.com">darjih460@gmail.com</a>.';
   }
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }, 3500);
 }
 
 // ── MOBILE MENU ──

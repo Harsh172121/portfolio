@@ -7,7 +7,7 @@
 
 > Full Stack Developer | MERN Stack | Mobile & Web Applications
 
-Personal portfolio website showcasing my projects, skills, experience, and freelancing work. Built with vanilla HTML, CSS, and JavaScript with an Express backend for the contact form.
+Personal portfolio website showcasing my projects, skills, experience, and freelancing work. Built with vanilla HTML, CSS, and JavaScript with a Node.js serverless backend (Vercel function) for the contact form.
 
 ## Sections
 
@@ -19,13 +19,13 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 - **Freelancing** — Nirmaan Academy Digital Platform, Ambica Travels
 - **Volunteering** — Anchoring at SAL College Induction Program
 - **Education** — B.E., Diploma, SSC with coursework
-- **Contact** — Contact form with email via Nodemailer
+- **Contact** — Contact form with email via Resend
 
 ## Tech Stack
 
 **Frontend:** HTML5, CSS3 (vanilla), JavaScript (ES6), AOS, Google Fonts
-**Backend:** Node.js, Express, Nodemailer
-**Hosting:** Netlify (frontend) + Render/VPS (backend)
+**Backend:** Node.js Vercel serverless function (`api/contact.js`) + Resend
+**Hosting:** Vercel (https://okharshdarji.vercel.app/)
 
 ## Features
 
@@ -39,31 +39,22 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 
 ## Getting Started
 
-```bash
-# Clone the repo
-git clone https://github.com/Harsh172121/portfolio.git
+The site is static HTML/CSS/JS plus one serverless function. Pushes to `main`
+auto-deploy on Vercel.
 
-# Install backend dependencies
-cd portfolio
-npm install
+## Contact form backend
 
-# Create .env file with your credentials
-cp .env.example .env
-
-# Start the backend (for contact form)
-npm start
-```
-
-Open `index.html` directly in browser for the frontend.
+`api/contact.js` (Node.js) receives form submissions and emails them via the
+Resend API. Set `RESEND_API_KEY` in Vercel project environment variables to
+enable sending; without it the function returns `503 not_configured`.
 
 ## Environment Variables
 
 | Variable | Description |
 |---|---|
-| `PORT` | Server port (default: 5000) |
-| `EMAIL_USER` | Gmail address for sending emails |
-| `EMAIL_PASS` | Gmail app password |
-| `RECEIVER_EMAIL` | Email to receive contact form submissions |
+| `RESEND_API_KEY` | Resend API key for sending contact-form email |
+| `CONTACT_TO_EMAIL` | Inbox that receives submissions (default: darjih460@gmail.com) |
+| `CONTACT_FROM` | Optional sender (default: onboarding@resend.dev) |
 
 ## License
 

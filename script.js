@@ -483,13 +483,10 @@ terminalInput.addEventListener('keydown', (e) => {
   }
 });
 
-// ── BACKGROUND CANVAS ANIMATION ──
+// ── BACKGROUND CANVAS (antigravity dashes) ──
 const canvas = document.getElementById('bg-canvas');
-const ctx = canvas.getContext('2d');
-let particles = [];
-const particleCount = window.innerWidth < 600 ? 30 : 80;
-const connectionDistance = 140;
-const mouse = { x: null, y: null, radius: 150 };
+const ctx = canvas ? canvas.getContext('2d') : null;
+const mouse = { x: null, y: null };
 
 // Custom Cursor Elements
 const cursorDot = document.querySelector('.cursor-dot');
@@ -541,82 +538,209 @@ magneticElements.forEach(el => {
   });
 });
 
-window.addEventListener('resize', () => {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  initParticles();
-});
+// Antigravity-style background: small dashes drift/float, gently orbit the
+// cursor when near, and a click/tap sends a ripple through them.
+// Own vanilla canvas implementation.
+function initAntigravityBackground() {
+  if (!canvas || !ctx) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Mostly site green, muted teal/blue/amber accents (rgb triplets).
+  const COLORS = [
+    '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128',
+    '45, 212, 191', '45, 212, 191',
+    '96, 165, 250',
+    '251, 191, 36'
+  ];
+  let width = 0;
+  let height = 0;
+  let dashes = [];
+  let ripples = [];
+  let rafId = null;
+  let lastTime = 0;
+  const pointer = { x: -9999, y: -9999, active: false };
 
-class Particle {
-  constructor() {
-    this.x = Math.random() * canvas.width;
-    this.y = Math.random() * canvas.height;
-    this.size = Math.random() * 1.5 + 0.5;
-    this.speedX = Math.random() * 0.4 - 0.2;
-    this.speedY = Math.random() * 0.4 - 0.2;
+  function dashCount() {
+    if (width < 600) return 60;
+    if (width < 1024) return 100;
+    return 140;
   }
-  update() {
-    this.x += this.speedX;
-    this.y += this.speedY;
-    if (this.x > canvas.width) this.x = 0;
-    if (this.x < 0) this.x = canvas.width;
-    if (this.y > canvas.height) this.y = 0;
-    if (this.y < 0) this.y = canvas.height;
+
+  function makeDash() {
+    const x = Math.random() * width;
+    const y = Math.random() * height;
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    return {
+      homeX: x,
+      homeY: y,
+      x: x,
+      y: y,
+      vx: 0,
+      vy: 0,
+      angle: Math.random() * Math.PI,
+      length: 8 + Math.random() * 10,
+      lineWidth: 2 + Math.random() * 1.2,
+      color: color,
+      alpha: color === '74, 222, 128' ? 0.3 + Math.random() * 0.3 : 0.22 + Math.random() * 0.28,
+      phase: Math.random() * Math.PI * 2,
+      drift: 0.25 + Math.random() * 0.45,
+      orbitDir: Math.random() < 0.5 ? -1 : 1
+    };
   }
-  draw() {
-    ctx.fillStyle = 'rgba(74, 222, 128, 0.4)';
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dashes = [];
+    const count = dashCount();
+    for (let i = 0; i < count; i++) dashes.push(makeDash());
+    if (reducedMotion) drawStatic();
+  }
+
+  function drawDash(d, alphaScale) {
+    const half = d.length / 2;
+    const dx = Math.cos(d.angle) * half;
+    const dy = Math.sin(d.angle) * half;
+    ctx.strokeStyle = `rgba(${d.color}, ${(d.alpha * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = d.lineWidth;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(d.x - dx, d.y - dy);
+    ctx.lineTo(d.x + dx, d.y + dy);
+    ctx.stroke();
   }
-}
 
-function initParticles() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  particles = [];
-  for (let i = 0; i < particleCount; i++) {
-    particles.push(new Particle());
+  function drawStatic() {
+    ctx.clearRect(0, 0, width, height);
+    dashes.forEach((d) => drawDash(d, 0.7));
   }
-}
 
-function animateParticles() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < particles.length; i++) {
-    particles[i].update();
-    particles[i].draw();
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance < connectionDistance) {
-        ctx.strokeStyle = `rgba(74, 222, 128, ${0.15 * (1 - distance / connectionDistance)})`;
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.stroke();
+  // Shortest-path angle easing; dashes are symmetric, so wrap by PI.
+  function easeAngle(current, target, amount) {
+    let diff = (target - current) % Math.PI;
+    if (diff > Math.PI / 2) diff -= Math.PI;
+    if (diff < -Math.PI / 2) diff += Math.PI;
+    return current + diff * amount;
+  }
+
+  function step(now) {
+    rafId = requestAnimationFrame(step);
+    const dt = Math.min((now - lastTime) / 1000 || 0.016, 0.05);
+    lastTime = now;
+    const t = now / 1000;
+    ctx.clearRect(0, 0, width, height);
+
+    // Expand ripples; drop finished ones.
+    ripples = ripples.filter((r) => r.alpha > 0.01);
+    ripples.forEach((r) => {
+      r.radius += 460 * dt;
+      r.alpha *= Math.pow(0.12, dt);
+    });
+
+    const influence = 190;
+    for (const d of dashes) {
+      // Gentle antigravity float around a home point.
+      const floatX = d.homeX + Math.sin(t * d.drift + d.phase) * 16;
+      const floatY = d.homeY + Math.cos(t * d.drift * 0.85 + d.phase * 1.3) * 13;
+      d.vx += (floatX - d.x) * 1.6 * dt;
+      d.vy += (floatY - d.y) * 1.6 * dt;
+
+      // Near the cursor: soft pull + tangential orbit, align to the orbit.
+      let targetAngle = null;
+      if (pointer.active) {
+        const dx = d.x - pointer.x;
+        const dy = d.y - pointer.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < influence) {
+          const falloff = 1 - dist / influence;
+          const pull = falloff * 55 * dt;
+          const orbit = falloff * 150 * dt * d.orbitDir;
+          d.vx += (-dx / dist) * pull + (-dy / dist) * orbit;
+          d.vy += (-dy / dist) * pull + (dx / dist) * orbit;
+          targetAngle = Math.atan2(dy, dx) + (Math.PI / 2) * d.orbitDir;
+        }
       }
-    }
-    if (mouse.x != null) {
-      const mdx = particles[i].x - mouse.x;
-      const mdy = particles[i].y - mouse.y;
-      const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-      if (mdist < mouse.radius) {
-        ctx.strokeStyle = `rgba(74, 222, 128, ${0.3 * (1 - mdist / mouse.radius)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(mouse.x, mouse.y);
-        ctx.stroke();
+
+      // Click/tap ripple wave pushes dashes outward as it passes.
+      for (const r of ripples) {
+        const dx = d.x - r.x;
+        const dy = d.y - r.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const band = Math.abs(dist - r.radius);
+        if (band < 46) {
+          const force = (1 - band / 46) * r.alpha * 520 * dt;
+          d.vx += (dx / dist) * force;
+          d.vy += (dy / dist) * force;
+        }
       }
+
+      const damping = Math.pow(0.06, dt);
+      d.vx *= damping;
+      d.vy *= damping;
+      d.x += d.vx * dt * 3.2;
+      d.y += d.vy * dt * 3.2;
+
+      // Align with motion when moving, otherwise slowly tumble.
+      const speed = Math.hypot(d.vx, d.vy);
+      if (targetAngle !== null) {
+        d.angle = easeAngle(d.angle, targetAngle, Math.min(1, dt * 6));
+      } else if (speed > 4) {
+        d.angle = easeAngle(d.angle, Math.atan2(d.vy, d.vx), Math.min(1, dt * 4));
+      } else {
+        d.angle += Math.sin(t * 0.4 + d.phase) * 0.12 * dt;
+      }
+
+      drawDash(d, 1);
     }
   }
-  requestAnimationFrame(animateParticles);
+
+  function start() {
+    if (reducedMotion || rafId !== null) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(step);
+  }
+
+  function stop() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 150);
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+  }, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+    if (!reducedMotion) {
+      ripples.push({ x: e.clientX, y: e.clientY, radius: 0, alpha: 1 });
+      if (ripples.length > 5) ripples.shift();
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    pointer.active = false;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else start();
+  });
+
+  resize();
+  start();
 }
 
-initParticles();
-animateParticles();
+initAntigravityBackground();
 
 // ── GITHUB CONTRIBUTIONS & PROFILE STATS ──
 async function fetchGitHubData() {

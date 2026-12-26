@@ -1031,3 +1031,69 @@ if (skillsContainer && skillsGrid) {
     if (!rafId) rafId = requestAnimationFrame(frame);
   }, { passive: true });
 })();
+
+// ── TILTED CARD (anchoring photos) ──
+// Own vanilla implementation: 3D tilt following the pointer with smooth
+// lerp, subtle glare, existing caption label. Desktop fine-pointer only;
+// touch and reduced-motion stay static.
+(function initTiltedCards() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  const cards = document.querySelectorAll('.vol-gallery .vol-img-wrapper');
+  if (!cards.length) return;
+
+  const MAX_TILT = 10; // degrees
+  const SCALE = 1.03;
+
+  cards.forEach((card) => {
+    card.classList.add('tilt-card');
+    let rafId = null;
+    let targetX = 0, targetY = 0;   // rotateX / rotateY goals
+    let currentX = 0, currentY = 0; // lerped values
+    let hovering = false;
+
+    function frame() {
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      const scale = hovering ? SCALE : 1;
+      card.style.transform =
+        'rotateX(' + currentX.toFixed(2) + 'deg) ' +
+        'rotateY(' + currentY.toFixed(2) + 'deg) ' +
+        'scale(' + scale + ')';
+      const settled =
+        Math.abs(targetX - currentX) < 0.01 &&
+        Math.abs(targetY - currentY) < 0.01;
+      if (!settled || hovering) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        card.style.transform = '';
+        rafId = null;
+      }
+    }
+
+    function kick() {
+      if (!rafId) rafId = requestAnimationFrame(frame);
+    }
+
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;  // 0..1
+      const py = (e.clientY - rect.top) / rect.height;  // 0..1
+      targetY = (px - 0.5) * 2 * MAX_TILT;
+      targetX = (0.5 - py) * 2 * MAX_TILT;
+      card.style.setProperty('--tilt-mx', (px * 100).toFixed(1) + '%');
+      card.style.setProperty('--tilt-my', (py * 100).toFixed(1) + '%');
+      hovering = true;
+      kick();
+    }, { passive: true });
+
+    card.addEventListener('pointerleave', () => {
+      hovering = false;
+      targetX = 0;
+      targetY = 0;
+      kick();
+    }, { passive: true });
+  });
+})();

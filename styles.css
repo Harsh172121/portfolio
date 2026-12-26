@@ -3810,3 +3810,65 @@ html[data-theme="light"] .hero-name .blur-letter {
   .rotating-text { transition: none; }
   .hero-name .blur-letter { animation: none; }
 }
+
+/* ── TILTED CARD (anchoring photos, React Bits-style, own implementation) ── */
+.vol-gallery {
+  perspective: 900px;
+}
+.vol-img-wrapper.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  z-index: 1;
+}
+.vol-img-wrapper.tilt-card:hover,
+.vol-img-wrapper.tilt-card:focus-within {
+  z-index: 2;
+  box-shadow: 0 18px 40px rgba(74, 222, 128, 0.18);
+}
+html[data-theme="light"] .vol-img-wrapper.tilt-card:hover,
+html[data-theme="light"] .vol-img-wrapper.tilt-card:focus-within {
+  box-shadow: 0 18px 40px rgba(21, 128, 61, 0.22);
+}
+/* subtle glare following the pointer */
+.vol-img-wrapper.tilt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--tilt-mx, 50%) var(--tilt-my, 50%),
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.05) 45%,
+    transparent 70%
+  );
+}
+.vol-img-wrapper.tilt-card:hover::before,
+.vol-img-wrapper.tilt-card:focus-within::before {
+  opacity: 1;
+}
+/* caption label rides slightly above the photo plane */
+.vol-img-wrapper.tilt-card::after {
+  z-index: 3;
+  pointer-events: none;
+}
+.vol-img-wrapper.tilt-card img {
+  transform: translateZ(0);
+  transition: transform 0.5s ease;
+}
+.vol-img-wrapper.tilt-card:hover img {
+  transform: scale(1.04);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vol-img-wrapper.tilt-card,
+  .vol-img-wrapper.tilt-card img,
+  .vol-img-wrapper.tilt-card::before {
+    transition: none;
+  }
+  .vol-img-wrapper.tilt-card:hover img {
+    transform: none;
+  }
+}

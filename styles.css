@@ -71,14 +71,13 @@
   }
 }
 
-#bg-canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
+/* Static background: faint dotted grid (no JS animation).
+   Dot colour flips with theme via --bg-dot. */
+:root { --bg-dot: rgba(255, 255, 255, 0.055); }
+html[data-theme="light"] { --bg-dot: rgba(0, 0, 0, 0.06); }
+body {
+  background-image: radial-gradient(circle, var(--bg-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 html {
@@ -88,7 +87,7 @@ html {
 
 body {
   font-family: 'Inter', sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;

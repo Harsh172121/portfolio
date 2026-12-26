@@ -5,12 +5,29 @@
   const countEl = document.getElementById('preloaderCount');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
-  const MIN_DISPLAY = 1350; // let the words land before revealing
-  const MAX_DISPLAY = 2500; // never block on a hanging asset
+  const MIN_DISPLAY = 3250; // let all 7 welcome phrases cycle before revealing
+  const MAX_DISPLAY = 4200; // never block on a hanging asset
   let pageLoaded = document.readyState === 'complete';
   let finished = false;
 
   window.addEventListener('load', () => { pageLoaded = true; });
+
+  // Cycle "Welcome to my portfolio" through 7 languages, Gujarati last.
+  const phrases = preloader.querySelectorAll('.preloader-phrase');
+  if (!reducedMotion && phrases.length > 1) {
+    let phraseIndex = 0;
+    const phraseTimer = setInterval(() => {
+      phrases[phraseIndex].classList.remove('is-active');
+      phraseIndex += 1;
+      if (phraseIndex >= phrases.length) {
+        clearInterval(phraseTimer);
+        return;
+      }
+      phrases[phraseIndex].classList.add('is-active');
+      // Gujarati (last) holds a little longer before the reveal.
+      if (phraseIndex === phrases.length - 1) clearInterval(phraseTimer);
+    }, 450);
+  }
 
   function setCount(value) {
     if (countEl) countEl.textContent = String(Math.round(value));

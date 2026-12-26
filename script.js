@@ -1133,3 +1133,92 @@ if (skillsContainer && skillsGrid) {
     }
   });
 })();
+
+// ── LANYARD DRAG + PENDULUM SWING ──
+// Own vanilla physics: drag the ID card, the whole lanyard rotates from
+// its top pivot and stretches a little; on release it swings back with
+// damped pendulum motion, straps bending behind. Idle CSS sway and holo
+// tilt resume once settled. Reduced motion: fully static.
+(function initLanyard() {
+  var badge = document.getElementById('heroCard');
+  if (!badge) return;
+  var sway = badge.querySelector('.id-sway');
+  var card = badge.querySelector('.id-card');
+  if (!sway || !card) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var MAX_ANGLE = 0.66;      // ~38 degrees
+  var MAX_STRETCH = 70;      // px pull-down
+  var angle = 0, stretch = 0;
+  var vel = 0, stretchVel = 0;
+  var dragging = false, rafId = null;
+  var startPointerAngle = 0, startAngle = 0, startRadius = 0, startStretch = 0;
+  var lastMoveT = 0, lastAngle = 0;
+  var pivot = { x: 0, y: 0 };
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function render() {
+    sway.style.transform = 'rotate(' + (angle * 180 / Math.PI).toFixed(2) + 'deg) translateY(' + stretch.toFixed(1) + 'px)';
+    badge.style.setProperty('--strap-bend', clamp(-vel * 6, -7, 7).toFixed(2) + 'deg');
+  }
+  function settle() {
+    cancelAnimationFrame(rafId); rafId = null;
+    angle = 0; stretch = 0; vel = 0; stretchVel = 0;
+    sway.style.transform = '';
+    badge.style.removeProperty('--strap-bend');
+    badge.classList.remove('is-swinging');
+  }
+  function swing() {
+    // damped pendulum + stretch spring, ~60fps steps
+    var acc = -0.028 * Math.sin(angle) - 0.018 * vel;
+    vel += acc; angle += vel;
+    stretchVel += (-0.09 * stretch - 0.14 * stretchVel);
+    stretch += stretchVel;
+    render();
+    if (Math.abs(angle) < 0.0015 && Math.abs(vel) < 0.0015 && Math.abs(stretch) < 0.4) { settle(); return; }
+    rafId = requestAnimationFrame(swing);
+  }
+  function pointerPolar(e) {
+    var dx = e.clientX - pivot.x, dy = e.clientY - pivot.y;
+    return { angle: Math.atan2(dx, Math.max(dy, 1)), radius: Math.hypot(dx, dy) };
+  }
+
+  card.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var rect = sway.getBoundingClientRect();
+    pivot = { x: rect.left + rect.width / 2, y: rect.top };
+    var p = pointerPolar(e);
+    startPointerAngle = p.angle; startAngle = angle;
+    startRadius = p.radius; startStretch = stretch;
+    lastAngle = angle; lastMoveT = performance.now(); vel = 0;
+    dragging = true;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    badge.classList.add('is-dragging');
+    badge.classList.remove('is-swinging', 'is-tilting');
+    try { card.setPointerCapture(e.pointerId); } catch (err) {}
+    render();
+  });
+
+  card.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var p = pointerPolar(e);
+    var now = performance.now();
+    var next = clamp(startAngle + (p.angle - startPointerAngle), -MAX_ANGLE, MAX_ANGLE);
+    var dt = Math.max(now - lastMoveT, 1);
+    vel = clamp((next - lastAngle) / dt * 16.7, -0.14, 0.14);
+    lastAngle = next; lastMoveT = now;
+    angle = next;
+    stretch = clamp(startStretch + (p.radius - startRadius), 0, MAX_STRETCH);
+    render();
+  });
+
+  function release() {
+    if (!dragging) return;
+    dragging = false;
+    badge.classList.remove('is-dragging');
+    badge.classList.add('is-swinging');
+    rafId = requestAnimationFrame(swing);
+  }
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', release);
+})();

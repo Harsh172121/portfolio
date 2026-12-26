@@ -3970,3 +3970,18 @@ html[data-theme="light"] .folder-hint { color: #15803d; }
   .folder-body, .folder-paper, .folder-sheet, .folder-chevron, .project-folder { transition: none !important; }
   .folder-paper { transform: none; opacity: 1; }
 }
+
+/* ── LANYARD DRAG (React Bits Lanyard-inspired, own implementation) ── */
+.id-card { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.id-card img { -webkit-user-drag: none; pointer-events: none; }
+.id-badge.is-dragging .id-card { cursor: grabbing; transform: none; }
+.id-badge.is-dragging .id-sway,
+.id-badge.is-swinging .id-sway { animation: none; }
+.id-badge.is-dragging .id-float,
+.id-badge.is-swinging .id-float { animation: none; }
+/* straps bend a little behind the swing (JS sets --strap-bend) */
+.id-strap-left { transform: translateX(-100%) rotate(calc(23deg + var(--strap-bend, 0deg))); }
+.id-strap-right { transform: rotate(calc(-23deg + var(--strap-bend, 0deg))); }
+@media (prefers-reduced-motion: reduce) {
+  .id-card { cursor: default; }
+}

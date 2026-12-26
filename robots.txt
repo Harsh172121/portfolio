@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://okharshdarji.netlify.app/sitemap.xml
+Sitemap: https://okharshdarji.vercel.app/sitemap.xml

@@ -5,7 +5,9 @@
 
 # Harsh Darji — Portfolio
 
-> Full Stack Developer | MERN Stack | Mobile & Web Applications
+> Full-Stack Developer in Ahmedabad | Software Developer Intern at Moltech Solutions
+>
+> Live: https://okharshdarji.vercel.app/
 
 Personal portfolio website showcasing my projects, skills, experience, and freelancing work. Built with vanilla HTML, CSS, and JavaScript with a Node.js serverless backend (Vercel function) for the contact form.
 
@@ -29,10 +31,9 @@ Personal portfolio website showcasing my projects, skills, experience, and freel
 
 ## Features
 
-- Dark theme with green (#4ade80) accent
-- Custom cursor & particle canvas background
-- 3D tilt cards & scroll-triggered animations
-- Interactive developer terminal widget
+- Dark/white mode with green (#4ade80) accent
+- Hanging Moltech ID card with holo tilt, target cursor, click spark
+- Rotating/blur hero text, multilingual stairs preloader, ambient music button
 - Fully responsive design
 - SEO optimized with structured data, sitemap, and robots.txt
 - Contact form with email delivery

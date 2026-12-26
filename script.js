@@ -538,66 +538,57 @@ magneticElements.forEach(el => {
   });
 });
 
-// Antigravity-style background: small dashes drift/float, gently orbit the
-// cursor when near, and a click/tap sends a ripple through them.
-// Own vanilla canvas implementation.
+// Antigravity-style background (own vanilla canvas implementation,
+// reverse-engineered from the React Bits docs/preview look):
+// a regular grid of small dashes, faint grey far from the cursor;
+// within a radius of the cursor they light up in Google-like
+// colours (by angle around the cursor), grow, and orient radially
+// like a magnetic field. Click/tap sends a ripple through the grid.
 function initAntigravityBackground() {
   if (!canvas || !ctx) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Mostly site green, muted teal/blue/amber accents (rgb triplets).
-  // Light mode uses deeper tones at lower alpha so dashes stay
-  // visible-but-subtle on white and never fight the text.
-  const PALETTES = {
-    dark: [
-      '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128', '74, 222, 128',
-      '45, 212, 191', '45, 212, 191',
-      '96, 165, 250',
-      '251, 191, 36'
-    ],
-    light: [
-      '21, 128, 61', '21, 128, 61', '21, 128, 61', '21, 128, 61', '21, 128, 61',
-      '13, 148, 136', '13, 148, 136',
-      '37, 99, 235',
-      '217, 119, 6'
-    ]
-  };
-  function isLightTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'light';
-  }
+
+  // Google-like palette, blended by angle around the cursor.
+  const PALETTE = [
+    [66, 133, 244],   // blue   #4285F4
+    [234, 67, 53],    // red    #EA4335
+    [251, 188, 4],    // yellow #FBBC04
+    [52, 168, 83]     // green  #34A853
+  ];
+  const RADIUS = 230; // cursor influence radius (px)
+
   let width = 0;
   let height = 0;
   let dashes = [];
   let ripples = [];
   let rafId = null;
   let lastTime = 0;
-  const pointer = { x: -9999, y: -9999, active: false };
+  // Smoothed cursor (lerp) so the coloured cluster trails nicely.
+  const cursor = { x: -9999, y: -9999 };
+  const pointer = { x: -9999, y: -9999, active: false, seen: false };
 
-  function dashCount() {
-    if (width < 600) return 60;
-    if (width < 1024) return 100;
-    return 140;
+  function isLightTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
   }
 
-  function makeDash() {
-    const x = Math.random() * width;
-    const y = Math.random() * height;
-    const colorIndex = Math.floor(Math.random() * PALETTES.dark.length);
-    return {
-      homeX: x,
-      homeY: y,
-      x: x,
-      y: y,
-      vx: 0,
-      vy: 0,
-      angle: Math.random() * Math.PI,
-      length: 8 + Math.random() * 10,
-      lineWidth: 2 + Math.random() * 1.2,
-      colorIndex: colorIndex,
-      alpha: colorIndex < 5 ? 0.3 + Math.random() * 0.3 : 0.22 + Math.random() * 0.28,
-      phase: Math.random() * Math.PI * 2,
-      drift: 0.25 + Math.random() * 0.45,
-      orbitDir: Math.random() < 0.5 ? -1 : 1
-    };
+  function buildGrid() {
+    dashes = [];
+    // ~36px spacing, widened on huge screens to cap the count.
+    const spacing = Math.max(width < 600 ? 32 : 36, Math.sqrt((width * height) / 2400));
+    const cols = Math.ceil(width / spacing) + 1;
+    const rows = Math.ceil(height / spacing) + 1;
+    const offsetX = (width - (cols - 1) * spacing) / 2;
+    const offsetY = (height - (rows - 1) * spacing) / 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        dashes.push({
+          x: offsetX + c * spacing,
+          y: offsetY + r * spacing,
+          angle: -Math.PI / 4, // idle diagonal
+          glow: 0 // smoothed 0..1 cursor influence
+        });
+      }
+    }
   }
 
   function resize() {
@@ -607,30 +598,25 @@ function initAntigravityBackground() {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dashes = [];
-    const count = dashCount();
-    for (let i = 0; i < count; i++) dashes.push(makeDash());
+    buildGrid();
     if (reducedMotion) drawStatic();
   }
 
-  function drawDash(d, alphaScale) {
-    const half = d.length / 2;
-    const dx = Math.cos(d.angle) * half;
-    const dy = Math.sin(d.angle) * half;
-    const palette = isLightTheme() ? PALETTES.light : PALETTES.dark;
-    const alpha = d.alpha * alphaScale * (isLightTheme() ? 0.55 : 1);
-    ctx.strokeStyle = `rgba(${palette[d.colorIndex]}, ${alpha.toFixed(3)})`;
-    ctx.lineWidth = d.lineWidth;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(d.x - dx, d.y - dy);
-    ctx.lineTo(d.x + dx, d.y + dy);
-    ctx.stroke();
-  }
-
-  function drawStatic() {
-    ctx.clearRect(0, 0, width, height);
-    dashes.forEach((d) => drawDash(d, 0.7));
+  // Colour by angle around the cursor, smoothly blended.
+  function colorForAngle(angle) {
+    let t = (angle + Math.PI) / (Math.PI * 2); // 0..1
+    t = ((t % 1) + 1) % 1;
+    const seg = t * PALETTE.length;
+    const i = Math.floor(seg) % PALETTE.length;
+    const j = (i + 1) % PALETTE.length;
+    const f = seg - Math.floor(seg);
+    const a = PALETTE[i];
+    const b = PALETTE[j];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * f),
+      Math.round(a[1] + (b[1] - a[1]) * f),
+      Math.round(a[2] + (b[2] - a[2]) * f)
+    ];
   }
 
   // Shortest-path angle easing; dashes are symmetric, so wrap by PI.
@@ -641,74 +627,96 @@ function initAntigravityBackground() {
     return current + diff * amount;
   }
 
+  function drawDash(x, y, angle, length, lineWidth, stroke) {
+    const half = length / 2;
+    const dx = Math.cos(angle) * half;
+    const dy = Math.sin(angle) * half;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - dx, y - dy);
+    ctx.lineTo(x + dx, y + dy);
+    ctx.stroke();
+  }
+
+  function drawStatic() {
+    ctx.clearRect(0, 0, width, height);
+    const idle = isLightTheme() ? 'rgba(60, 64, 67, 0.14)' : 'rgba(255, 255, 255, 0.10)';
+    for (const d of dashes) drawDash(d.x, d.y, d.angle, 7, 2, idle);
+  }
+
   function step(now) {
     rafId = requestAnimationFrame(step);
     const dt = Math.min((now - lastTime) / 1000 || 0.016, 0.05);
     lastTime = now;
     const t = now / 1000;
+    const light = isLightTheme();
     ctx.clearRect(0, 0, width, height);
+
+    // No pointer yet (touch devices): a slow auto-drifting virtual
+    // cursor keeps the effect visible.
+    if (!pointer.seen) {
+      pointer.x = width * (0.5 + 0.32 * Math.sin(t * 0.35));
+      pointer.y = height * (0.45 + 0.28 * Math.cos(t * 0.27));
+      pointer.active = true;
+    }
+    if (cursor.x < -9000) { cursor.x = pointer.x; cursor.y = pointer.y; }
+    const lerpAmt = Math.min(1, dt * 7);
+    cursor.x += (pointer.x - cursor.x) * lerpAmt;
+    cursor.y += (pointer.y - cursor.y) * lerpAmt;
 
     // Expand ripples; drop finished ones.
     ripples = ripples.filter((r) => r.alpha > 0.01);
-    ripples.forEach((r) => {
-      r.radius += 460 * dt;
-      r.alpha *= Math.pow(0.12, dt);
-    });
+    for (const r of ripples) {
+      r.radius += 520 * dt;
+      r.alpha *= Math.pow(0.1, dt);
+    }
 
-    const influence = 190;
+    const idleRgb = light ? '60, 64, 67' : '255, 255, 255';
+    const idleAlpha = light ? 0.13 : 0.09;
+
     for (const d of dashes) {
-      // Gentle antigravity float around a home point.
-      const floatX = d.homeX + Math.sin(t * d.drift + d.phase) * 16;
-      const floatY = d.homeY + Math.cos(t * d.drift * 0.85 + d.phase * 1.3) * 13;
-      d.vx += (floatX - d.x) * 1.6 * dt;
-      d.vy += (floatY - d.y) * 1.6 * dt;
+      const dx = d.x - cursor.x;
+      const dy = d.y - cursor.y;
+      const dist = Math.hypot(dx, dy);
 
-      // Near the cursor: soft pull + tangential orbit, align to the orbit.
-      let targetAngle = null;
-      if (pointer.active) {
-        const dx = d.x - pointer.x;
-        const dy = d.y - pointer.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        if (dist < influence) {
-          const falloff = 1 - dist / influence;
-          const pull = falloff * 55 * dt;
-          const orbit = falloff * 150 * dt * d.orbitDir;
-          d.vx += (-dx / dist) * pull + (-dy / dist) * orbit;
-          d.vy += (-dy / dist) * pull + (dx / dist) * orbit;
-          targetAngle = Math.atan2(dy, dx) + (Math.PI / 2) * d.orbitDir;
-        }
+      // Smooth falloff inside the influence radius.
+      let influence = 0;
+      if (pointer.active && dist < RADIUS) {
+        const f = 1 - dist / RADIUS;
+        influence = f * f * (3 - 2 * f); // smoothstep
       }
+      d.glow += (influence - d.glow) * Math.min(1, dt * 9);
 
-      // Click/tap ripple wave pushes dashes outward as it passes.
+      // Ripple wave: dashes pulse as the ring passes.
+      let pulse = 0;
       for (const r of ripples) {
-        const dx = d.x - r.x;
-        const dy = d.y - r.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const band = Math.abs(dist - r.radius);
-        if (band < 46) {
-          const force = (1 - band / 46) * r.alpha * 520 * dt;
-          d.vx += (dx / dist) * force;
-          d.vy += (dy / dist) * force;
-        }
+        const rd = Math.hypot(d.x - r.x, d.y - r.y);
+        const band = (rd - r.radius) / 44;
+        pulse += Math.exp(-band * band) * r.alpha;
       }
+      pulse = Math.min(pulse, 1);
 
-      const damping = Math.pow(0.06, dt);
-      d.vx *= damping;
-      d.vy *= damping;
-      d.x += d.vx * dt * 3.2;
-      d.y += d.vy * dt * 3.2;
+      const glow = Math.min(1, d.glow + pulse * 0.7);
 
-      // Align with motion when moving, otherwise slowly tumble.
-      const speed = Math.hypot(d.vx, d.vy);
-      if (targetAngle !== null) {
-        d.angle = easeAngle(d.angle, targetAngle, Math.min(1, dt * 6));
-      } else if (speed > 4) {
-        d.angle = easeAngle(d.angle, Math.atan2(d.vy, d.vx), Math.min(1, dt * 4));
+      // Orient radially (magnetic-field look) near the cursor,
+      // ease back to the idle diagonal far away.
+      const targetAngle = glow > 0.03 ? Math.atan2(dy, dx) : -Math.PI / 4;
+      d.angle = easeAngle(d.angle, targetAngle, Math.min(1, dt * (3 + glow * 7)));
+
+      const length = 7 + glow * 8 + pulse * 5;
+      const lineWidth = 2 + glow * 1.1;
+
+      if (glow < 0.02) {
+        drawDash(d.x, d.y, d.angle, length, lineWidth,
+          `rgba(${idleRgb}, ${idleAlpha})`);
       } else {
-        d.angle += Math.sin(t * 0.4 + d.phase) * 0.12 * dt;
+        const rgb = colorForAngle(Math.atan2(dy, dx));
+        const alpha = idleAlpha + glow * (light ? 0.82 : 0.86);
+        drawDash(d.x, d.y, d.angle, length, lineWidth,
+          `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`);
       }
-
-      drawDash(d, 1);
     }
   }
 
@@ -733,23 +741,28 @@ function initAntigravityBackground() {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.active = true;
+    pointer.seen = true;
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.active = true;
+    pointer.seen = true;
     if (!reducedMotion) {
       ripples.push({ x: e.clientX, y: e.clientY, radius: 0, alpha: 1 });
       if (ripples.length > 5) ripples.shift();
     }
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => {
-    pointer.active = false;
+    if (pointer.seen) pointer.active = false;
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
     else start();
   });
+  // Repaint the static grid in the right tone on theme toggle.
+  new MutationObserver(() => { if (reducedMotion) drawStatic(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   resize();
   start();

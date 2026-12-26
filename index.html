@@ -120,14 +120,27 @@
 
 <body>
   <!-- PRELOADER -->
-  <div id="preloader">
-    <div class="loader-content">
-      <img src="images/logo.svg" alt="Loading..." class="loader-logo">
-      <div class="loader-bar">
-        <div class="loader-progress"></div>
-      </div>
+  <div id="preloader" class="preloader" role="status" aria-label="Loading content">
+    <div class="preloader-cols" aria-hidden="true">
+      <span class="preloader-col" style="--i:0"></span>
+      <span class="preloader-col" style="--i:1"></span>
+      <span class="preloader-col" style="--i:2"></span>
+      <span class="preloader-col" style="--i:3"></span>
+      <span class="preloader-col" style="--i:4"></span>
+      <span class="preloader-col" style="--i:5"></span>
+      <span class="preloader-col" style="--i:6"></span>
+      <span class="preloader-col" style="--i:7"></span>
+      <span class="preloader-col" style="--i:8"></span>
+      <span class="preloader-col" style="--i:9"></span>
     </div>
+    <div class="preloader-center" aria-hidden="true">
+      <p class="preloader-text"><span>loading</span> <span>your</span> <span>experience.</span></p>
+    </div>
+    <div class="preloader-count" aria-hidden="true"><span id="preloaderCount">0</span>%</div>
   </div>
+  <noscript>
+    <style>#preloader { display: none !important; }</style>
+  </noscript>
 
   <div class="cursor-dot"></div>
   <div class="cursor-outline"></div>

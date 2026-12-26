@@ -1,12 +1,52 @@
-// ── PRELOADER ──
-window.addEventListener('load', () => {
+// ── PRELOADER (stairs reveal) ──
+(function initPreloader() {
   const preloader = document.getElementById('preloader');
-  setTimeout(() => {
-    preloader.classList.add('fade-out');
-    // Allow body scroll after preloader is gone
-    document.body.style.overflow = 'auto';
-  }, 1000); // Small delay for visual impact
-});
+  if (!preloader) return;
+  const countEl = document.getElementById('preloaderCount');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = performance.now();
+  const MIN_DISPLAY = 1350; // let the words land before revealing
+  const MAX_DISPLAY = 2500; // never block on a hanging asset
+  let pageLoaded = document.readyState === 'complete';
+  let finished = false;
+
+  window.addEventListener('load', () => { pageLoaded = true; });
+
+  function setCount(value) {
+    if (countEl) countEl.textContent = String(Math.round(value));
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    setCount(100);
+    preloader.classList.add('is-done');
+    // Stairs: 620ms slide + 9 x 55ms stagger; reduced motion is a short fade.
+    const removeAfter = reducedMotion ? 320 : 1250;
+    setTimeout(() => preloader.remove(), removeAfter);
+  }
+
+  const timer = setInterval(() => {
+    const elapsed = performance.now() - start;
+    // Creep toward 90% while loading, ease to 99% once loaded,
+    // and only hit 100% when the reveal actually starts.
+    let progress;
+    if (!pageLoaded && elapsed < MAX_DISPLAY) {
+      progress = Math.min(90, (elapsed / MIN_DISPLAY) * 90);
+    } else if (elapsed < MIN_DISPLAY) {
+      progress = 90 + Math.min(9, ((elapsed / MIN_DISPLAY) * 9));
+    } else {
+      progress = 99;
+    }
+    setCount(progress);
+
+    const ready = pageLoaded && elapsed >= MIN_DISPLAY;
+    if (ready || elapsed >= MAX_DISPLAY) {
+      clearInterval(timer);
+      finish();
+    }
+  }, 30);
+})();
 
 // ── TYPED TEXT ──
 const roles = [

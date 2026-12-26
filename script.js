@@ -740,7 +740,7 @@ if (skillsContainer && skillsGrid) {
     playChime([659.25, 523.25, 392.0, 261.63], 0.14, [[1, 1], [2, 0.3], [0.5, 0.12]], 2.8, 1.2);
   }
 
-  const initial = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const initial = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; // default white
   apply(initial, false);
   if (initial === 'light') loadLinuxBg();
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg" sizes="any" />
   <link rel="apple-touch-icon" href="/images/logo.svg" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta name="theme-color" content="#4ade80" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Harsh Darji | Full-Stack Developer in Ahmedabad</title>
   <meta name="description" content="Harsh Darji is a full-stack developer in Ahmedabad and Software Developer Intern at Moltech Solutions. React, Next.js, TypeScript & .NET Core. Let's connect!" />
   <meta name="keywords" content="Harsh Darji, full-stack developer Ahmedabad, React developer, Next.js developer, TypeScript, .NET Core, C#, software developer intern, Moltech Solutions, portfolio" />
@@ -143,11 +143,11 @@
     <script>
     // Apply saved theme before first paint to avoid a flash.
     (function () {
-      var theme = 'dark';
+      var theme = 'light'; // white mode is the default for first-time visitors
       try {
         var saved = localStorage.getItem('harsh-theme');
         if (saved === 'light' || saved === 'dark') theme = saved;
-      } catch (e) { /* private mode: stay dark */ }
+      } catch (e) { /* private mode: stay light */ }
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
@@ -208,8 +208,8 @@
     <div class="nav-actions">
       <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let's
         Talk</button>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode"
-        aria-pressed="false" title="Dark / light mode">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode"
+        aria-pressed="true" title="Dark / light mode">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />

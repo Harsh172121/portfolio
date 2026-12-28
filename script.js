@@ -341,9 +341,15 @@ async function handleSubmit(e) {
     company: form.querySelector('[name="company"]').value
   };
 
-  const originalText = btn.textContent;
-  btn.textContent = 'Sending...';
+  const label = btn.querySelector('.fold-label');
+  const originalText = label ? label.textContent : btn.textContent;
+  const setLabel = (t) => { if (label) label.textContent = t; else btn.textContent = t; };
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn.classList.remove('is-sent', 'is-error');
+  btn.classList.add('is-folding');
+  setLabel('Sending...');
   btn.disabled = true;
+  const foldWait = reducedMotion ? Promise.resolve() : new Promise(r => setTimeout(r, 1150));
   if (status) status.textContent = '';
 
   try {
@@ -353,20 +359,22 @@ async function handleSubmit(e) {
       body: JSON.stringify(formData)
     });
     const result = await response.json().catch(() => ({}));
+    await foldWait;
 
     if (response.ok && result.success) {
-      btn.textContent = 'Message Sent \u2713';
+      btn.classList.remove('is-folding'); btn.classList.add('is-sent'); setLabel('Message Sent \u2713');
       if (status) status.textContent = 'Thanks! Your message has been sent. I will reply soon.';
       form.reset();
     } else {
       throw new Error(result.error || 'send_failed');
     }
   } catch (err) {
-    btn.textContent = 'Could not send';
+    await foldWait; btn.classList.remove('is-folding'); btn.classList.add('is-error'); setLabel('Could not send');
     if (status) status.innerHTML = 'Sorry, the form could not send right now. Please email me directly at <a href="mailto:darjih460@gmail.com">darjih460@gmail.com</a>.';
   }
   setTimeout(() => {
-    btn.textContent = originalText;
+    btn.classList.remove('is-folding', 'is-sent', 'is-error');
+    setLabel(originalText);
     btn.disabled = false;
   }, 3500);
 }

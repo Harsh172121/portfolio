@@ -127,7 +127,7 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=fold2" />
+  <link rel="stylesheet" href="styles.css?v=fold3" />
 </head>
 
 <body>
@@ -947,7 +947,12 @@
           </div>
           <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"
             style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
-          <button type="submit" class="form-submit fold-send" id="submitBtn" aria-label="Send Message"><span class="fold-flap fold-flap-left" aria-hidden="true"></span><span class="fold-flap fold-flap-right" aria-hidden="true"></span><span class="fold-label">Send Message</span><span class="fold-plane" aria-hidden="true">&#9992;</span></button>
+          <button type="submit" class="form-submit fold-send" id="submitBtn" aria-label="Send Message">
+            <span class="fold-paper" aria-hidden="true"><span class="fold-crease fold-crease-a"></span><span class="fold-crease fold-crease-b"></span><span class="fold-corner fold-corner-tl"></span><span class="fold-corner fold-corner-tr"></span><span class="fold-corner fold-corner-bl"></span><span class="fold-corner fold-corner-br"></span></span>
+            <svg class="fold-trail" viewBox="0 0 260 150" aria-hidden="true"><path d="M18 132 C 70 128, 92 74, 150 70 S 232 38, 248 10"/></svg>
+            <span class="fold-plane-wrap" aria-hidden="true"><svg class="fold-plane-svg" viewBox="0 0 120 90"><polygon class="fp-wing-top" points="6,14 116,34 50,46"/><polygon class="fp-wing-bottom" points="6,14 50,46 34,80"/><polygon class="fp-body" points="50,46 116,34 64,72 34,80"/><polyline class="fp-line" points="6,14 50,46 116,34"/></svg></span>
+            <span class="fold-idle"><svg class="fold-idle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.2 13.8M21 3l-6.8 18-3.9-7.2L3 9.9 21 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="fold-label">Send Message</span></span>
+          </button>
           <p id="formStatus" role="status" aria-live="polite" style="margin-top:0.75rem;font-size:0.9rem"></p>
         </form>
 
@@ -975,7 +980,7 @@
   </button>
 
   <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script defer src="script.js?v=fold2"></script>
+  <script defer src="script.js?v=fold3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       if (window.AOS) AOS.init({

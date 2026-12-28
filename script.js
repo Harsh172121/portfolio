@@ -346,10 +346,10 @@ async function handleSubmit(e) {
   const setLabel = (t) => { if (label) label.textContent = t; else btn.textContent = t; };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   btn.classList.remove('is-sent', 'is-error');
-  btn.classList.add('is-folding');
+  void btn.offsetWidth; btn.classList.add('is-folding');
   setLabel('Sending...');
   btn.disabled = true;
-  const foldWait = reducedMotion ? Promise.resolve() : new Promise(r => setTimeout(r, 1150));
+  const foldWait = reducedMotion ? Promise.resolve() : new Promise(r => setTimeout(r, 1600));
   if (status) status.textContent = '';
 
   try {

@@ -3922,7 +3922,7 @@ html[data-theme="light"] .project-folder {
 }
 html:not([data-theme="light"]) .folder-tab { background: #2f9e5f; color: #eafff1; border-color: #2f9e5f; }
 .folder-cover {
-  flex: 1 1 100%; display: block;
+  flex: 1 1 100%; display: block; width: min(520px, 100%); margin-inline: auto;
   background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
 }
 .folder-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 441; object-fit: cover; }
@@ -3967,7 +3967,7 @@ html[data-theme="light"] .folder-hint { color: #15803d; }
 .folder-paper .project-tags { margin-top: 0; }
 @media (max-width: 640px) {
   .folder-head { padding: 1.2rem 1rem 1rem; gap: .8rem; }
-  .folder-cover { border-radius: 10px; }
+  .folder-cover { width: min(420px, 100%); border-radius: 10px; }
   .folder-title { font-size: .95rem; }
   .folder-hint { display: none; }
   .folder-paper-wrap { padding: .2rem 1rem 1rem; }

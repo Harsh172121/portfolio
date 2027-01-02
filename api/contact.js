@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Honeypot: bots fill the hidden field — pretend success, send nothing.
-  if (body.company) {
+  if (body.hp_x7_field) {
     return res.status(200).json({ success: true });
   }
 
@@ -70,7 +70,7 @@ module.exports = async function handler(req, res) {
   if (email.length > 120 || !EMAIL_RE.test(email)) {
     return res.status(400).json({ error: 'invalid_email' });
   }
-  if (message.length < 5 || message.length > 3000) {
+  if (message.length < 1 || message.length > 3000) {
     return res.status(400).json({ error: 'invalid_message' });
   }
 

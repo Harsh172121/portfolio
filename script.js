@@ -338,7 +338,7 @@ async function handleSubmit(e) {
     name: form.querySelector('[name="name"]').value.trim(),
     email: form.querySelector('[name="email"]').value.trim(),
     message: form.querySelector('[name="message"]').value.trim(),
-    company: form.querySelector('[name="company"]').value
+    hp_x7_field: (form.querySelector('[name="hp_x7_field"]') || {}).value || ''
   };
   const label = btn.querySelector('.fold-label');
   const originalText = 'Send Message';
@@ -380,7 +380,8 @@ async function handleSubmit(e) {
     btn.classList.remove('is-folding', 'is-waiting', 'is-takeoff');
     btn.classList.add('is-error');
     setLabel('Retry \u2014 could not send');
-    if (status) status.innerHTML = 'Sorry, the form could not send right now. Please email me directly at <a href="mailto:darjih460@gmail.com">darjih460@gmail.com</a>.';
+    const reasons = { invalid_name: 'Please enter your name.', invalid_email: 'Please enter a valid email address.', invalid_message: 'Please write a message.', rate_limited: 'Too many messages — please wait a few minutes and try again.' };
+    if (status) status.innerHTML = reasons[err && err.message] || 'Sorry, the form could not send right now. Please email me directly at <a href="mailto:darjih460@gmail.com">darjih460@gmail.com</a>.';
   }
   setTimeout(() => {
     btn.classList.remove('is-folding', 'is-waiting', 'is-takeoff', 'is-sent', 'is-error');

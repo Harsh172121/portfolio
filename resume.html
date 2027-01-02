@@ -13,11 +13,21 @@
 <meta property="og:description" content="Resume of Harsh Darji, Full-Stack Developer in Ahmedabad, Gujarat — React, Next.js, TypeScript, .NET Core, projects, skills and education." />
 <meta property="og:image" content="https://okharshdarji.vercel.app/images/harsh-darji-profile.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Harsh Darji Resume | Full-Stack Developer in Ahmedabad, Gujarat" />
+<meta name="twitter:description" content="Resume of Harsh Darji, Full-Stack Developer in Ahmedabad, Gujarat — React, Next.js, TypeScript, .NET Core." />
+<meta name="twitter:image" content="https://okharshdarji.vercel.app/images/harsh-darji-profile.jpg" />
+<link rel="alternate" hreflang="en-IN" href="https://okharshdarji.vercel.app/resume.html" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://okharshdarji.vercel.app/resume.html","name":"Harsh Darji Resume","mainEntity":{"@type":"Person","name":"Harsh Darji","jobTitle":"Full-Stack Developer","url":"https://okharshdarji.vercel.app/","address":{"@type":"PostalAddress","addressLocality":"Ahmedabad","addressRegion":"Gujarat","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/in/harshdarjidev/","https://github.com/Harsh172121"]},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Harsh Darji Portfolio","item":"https://okharshdarji.vercel.app/"},{"@type":"ListItem","position":2,"name":"Resume","item":"https://okharshdarji.vercel.app/resume.html"}]}}</script>
-<style>body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#eee;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}a{color:#4ade80}</style>
+<style>body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#eee;display:flex;min-height:100vh;justify-content:center;margin:0;line-height:1.6}a{color:#4ade80}</style>
 </head>
 <body>
-<p>Opening Harsh Darji's CV… <a id="cv-link" href="#" download="Harsh Darji CV.pdf">Download CV</a> · <a href="https://okharshdarji.vercel.app/">Harsh Darji Portfolio</a></p>
+<main style="max-width:820px;width:92%;padding:32px 0">
+<h1>Harsh Darji — Resume</h1>
+<p>Harsh Darji is a Full-Stack Developer based in Ahmedabad, Gujarat, India, and a Software Developer Intern at Moltech Solutions from 4 January 2027. He builds web applications with React, Next.js, TypeScript, Node.js, .NET Core, C#, SQL Server and PostgreSQL.</p>
+<p>Experience includes freelance web development at Revonis (July–December 2026) for Nirmaan Academy and Ambica Travels, and the SAL College Attendance Management System. Education: B.E. Computer Engineering, SAL College of Engineering (2024–2027).</p>
+<p><a id="cv-link" href="#" download="Harsh Darji CV.pdf">Download Harsh Darji CV (PDF)</a> · <a href="https://okharshdarji.vercel.app/">Harsh Darji Portfolio</a> · <a href="https://www.linkedin.com/in/harshdarjidev/">LinkedIn</a> · <a href="https://github.com/Harsh172121">GitHub</a></p>
+<iframe id="cv-frame" title="Harsh Darji CV" style="width:100%;height:78vh;border:1px solid #333;border-radius:8px;background:#fff"></iframe>
+</main>
 <script>
 const b64 = `JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMCBSL0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp4nL1d
 247kuJF9r69IYN8MVA2vogQUEqisi70LG9jxNLAPjX0Ye67rnrGnPYZ3/34ZQUqipGAmddRtNFBdmZUpRgTJYNxOUD3o0z/vvnj6
@@ -2885,7 +2895,7 @@ const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
 const link = document.getElementById("cv-link");
 link.href = url;
-window.location.replace(url);
+document.getElementById("cv-frame").src = url;
 </script>
 </body>
 </html>
